@@ -334,6 +334,7 @@ const ROWS: Row[] = [
   ["Qaed Al Fursan", "Lattafa", "Homme", 150, 280, 46, ["Oud"], ["Ananas", "Safran", "Oud"], "/images/products/qaed-al-fursan.jpg", "/images/products/qaed-al-fursan2.jpg", "b"],
   ["Now Rave", "Lattafa", "Homme", 170, 299, 43, ["Gourmand", "Boisé"], ["Fruité", "Sucré", "Boisé"], "/images/products/now-rave.jpg", "/images/products/now-rave2.jpg", "n"],
   ["His Confession", "Lattafa", "Homme", 280, null, null, ["Vanille", "Gourmand"], ["Cannelle", "Iris", "Vanille"], "/images/products/His-Confession.jpg", "/images/products/His-Confession2.jpg", "bn"],
+  ["Proud of You Intense", "Fragrance World", "Homme", 200, null, null, ["Vanille", "Boisé"], ["Châtaigne", "Vanille", "Ambre"], "/images/products/Proud-Of-You-Intense.jpg", "/images/products/Proud-Of-You-Intense2.jpg", "n"],
   // --- WOMEN COLLECTION ---
   ["Atheeri", "Lattafa", "Femme", 300, null, null, ["Floral"], ["Floral", "Fruité", "Oriental"], "/images/products/Atheeri.jpg", "/images/products/Atheeri2.jpg", "b"],
   ["Nora", "Lattafa", "Femme", 200, null, null, ["Floral", "Vanille"], ["Floral sucré", "Vanille", "Musc"], "/images/products/Nora.jpg", "/images/products/Nora.jpg", ""],

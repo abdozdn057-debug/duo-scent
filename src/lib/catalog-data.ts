@@ -377,7 +377,7 @@ const GENDER_PHRASE: Record<Gender, string> = {
 };
 
 export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
-  const [name, brand, gender, price, original, discount, families, notes, img1, , flags] = row;
+const [name, brand, gender, price, original, discount, families, notes, img1, img2, flags] = row;
   const i = idx + 1;
   const [top, heart, base] = notes;
   return {
@@ -399,7 +399,8 @@ export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
     // Local studio shots served from /public/images/<slug>.jpg (detail angle: <slug>-detail.jpg).
     // If a file is missing, <ProductImage> shows the DUO SCENT placeholder card.
     imagePrimary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}.jpg`,
-imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`),    backdropTone: DARK_IMAGES.has(img1) ? "dark" : "light",
+imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`),    
+    backdropTone: typeof img1 === "number" && DARK_IMAGES.has(img1) ? "dark" : "light",
     isBestSeller: flags.includes("b"),
     isNewArrival: flags.includes("n"),
     stock: 8 + ((i * 13) % 30),

@@ -1,0 +1,411 @@
+import type { NewProduct } from "@/db/schema";
+
+export const BRAND_NAME = "Duo Scent";
+export const BRAND_TAGLINE = "Two Minds, One Signature.";
+export const BRAND_TAGLINE_FR = "Deux esprits, une seule signature.";
+
+export const FREE_SHIPPING_THRESHOLD_MAD = 400;
+export const STANDARD_SHIPPING_MAD = 35;
+
+/* ------------------------------------------------------------------ */
+/* WhatsApp ordering (+212 6 60 51 57 24)                              */
+/* ------------------------------------------------------------------ */
+export const WHATSAPP_PHONE = "212660515724";
+export const WHATSAPP_DISPLAY = "06 60 51 57 24";
+export const WHATSAPP_INTERNATIONAL_DISPLAY = "+212 6 60 51 57 24";
+export const WHATSAPP_INFO_URL =
+  "https://wa.me/212660515724?text=Bonjour%20Duo%20Scent%2C%20j'aimerais%20avoir%20plus%20d'informations%20sur%20vos%20parfums.";
+
+export const GOOGLE_SHEETS_WEBAPP_URL =
+  "https://script.google.com/macros/s/AKfycbywGvbfrrd_7EoYe9ILAswTIzyAJNqFLVVJJ-alTxN0uiCnwbQJkh60G8UbbeIAQxHV/exec";
+
+export function buildProductWhatsAppUrl(
+  name: string,
+  priceMad: number,
+  quantity = 1
+): string {
+  let message = `Bonjour Duo Scent, je souhaite commander : ${name} - ${priceMad} MAD`;
+  if (quantity > 1) {
+    message += ` (Quantité : ${quantity} — Total : ${priceMad * quantity} MAD)`;
+  }
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+export interface WhatsAppCartLine {
+  name: string;
+  brand: string;
+  priceMad: number;
+  quantity: number;
+}
+
+export function buildCartWhatsAppUrl(
+  lines: WhatsAppCartLine[],
+  subtotalMad: number,
+  shippingMad: number,
+  totalMad: number
+): string {
+  const itemsText = lines
+    .map(
+      (l, i) =>
+        `${i + 1}. ${l.name} (${l.brand}) x${l.quantity} = ${
+          l.priceMad * l.quantity
+        } MAD`
+    )
+    .join("\n");
+  const message =
+    `Bonjour Duo Scent, je souhaite finaliser ma commande :\n\n${itemsText}\n\n` +
+    `Sous-total : ${subtotalMad} MAD\n` +
+    `Livraison : ${shippingMad === 0 ? "Gratuite" : `${shippingMad} MAD`}\n` +
+    `TOTAL : ${totalMad} MAD\n\n` +
+    `Mode de paiement : Paiement à la livraison.\nNom :\nVille :\nAdresse :`;
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+export interface SubmittedOrderSummary {
+  orderNumber?: string;
+  nom: string;
+  telephone: string;
+  ville: string;
+  adresse: string;
+  note: string;
+  produits: string;
+  items: WhatsAppCartLine[];
+  subtotalMad: number;
+  shippingMad: number;
+  totalMad: number;
+  total: string;
+}
+
+export function buildOrderConfirmationWhatsAppUrl(
+  order: SubmittedOrderSummary
+): string {
+  const lines: string[] = [
+    "Bonjour Duo Scent, voici le récapitulatif de ma commande :",
+    "",
+  ];
+  if (order.orderNumber) {
+    lines.push(`Référence : ${order.orderNumber}`);
+  }
+  lines.push(
+    `Nom : ${order.nom}`,
+    `Téléphone : ${order.telephone}`,
+    `Ville : ${order.ville}`,
+    `Adresse : ${order.adresse}`
+  );
+  if (order.note) {
+    lines.push(`Note : ${order.note}`);
+  }
+  lines.push(
+    "",
+    "Produits :",
+    ...order.items.map(
+      (l, i) =>
+        `${i + 1}. ${l.name} (x${l.quantity}) - ${l.priceMad * l.quantity} MAD`
+    ),
+    "",
+    `Sous-total : ${order.subtotalMad} MAD`,
+    `Livraison : ${
+      order.shippingMad === 0 ? "Gratuite" : `${order.shippingMad} MAD`
+    }`,
+    `Total : ${order.total}`,
+    "Mode de paiement : Paiement à la livraison (COD)"
+  );
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
+    lines.join("\n")
+  )}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Catalog tabs, brands, notes                                         */
+/* ------------------------------------------------------------------ */
+export type CatalogTab = "all" | "bestsellers" | "promos" | "new";
+
+export const FEATURED_BRANDS = [
+  { name: "Lattafa", origin: "Dubaï, É.A.U." },
+  { name: "French Avenue", origin: "Paris • Dubaï" },
+  { name: "Maison Alhambra", origin: "Dubaï, É.A.U." },
+  { name: "Paris Corner", origin: "Paris • É.A.U." },
+  { name: "Fragrance World", origin: "Dubaï, É.A.U." },
+  { name: "Rayhaan", origin: "É.A.U." },
+  { name: "Riiffs", origin: "Dubaï, É.A.U." },
+  { name: "Geparlys", origin: "Paris, France" },
+  { name: "Afnan", origin: "Dubaï, É.A.U." },
+];
+
+const px = (id: number, w = 800, h = 1200) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=${h}&w=${w}`;
+
+export interface OlfactoryNoteCard {
+  id: string;
+  label: string;
+  subtitle: string;
+  arabicHint: string;
+  image: string;
+  accentGradient: string;
+}
+
+export const OLFACTORY_NOTES: OlfactoryNoteCard[] = [
+  {
+    id: "Vanille",
+    label: "Vanille",
+    subtitle: "Douce, chaude & enveloppante",
+    arabicHint: "فانيليا",
+    image: px(12701196, 600, 600),
+    accentGradient: "from-[#2D1E12]/90 via-[#19110B]/60 to-transparent",
+  },
+  {
+    id: "Oud",
+    label: "Oud",
+    subtitle: "Précieux, mystique & résineux",
+    arabicHint: "عود ملكي",
+    image: px(38721543, 600, 600),
+    accentGradient: "from-[#261A12]/90 via-[#120D0A]/65 to-transparent",
+  },
+  {
+    id: "Boisé",
+    label: "Boisé",
+    subtitle: "Cèdre, santal, cuir & épices",
+    arabicHint: "أخشاب دافئة",
+    image: px(7829483, 600, 600),
+    accentGradient: "from-[#1F1915]/90 via-[#120E0C]/65 to-transparent",
+  },
+  {
+    id: "Floral",
+    label: "Floral",
+    subtitle: "Rose, jasmin, tubéreuse & pivoine",
+    arabicHint: "زهور فاخرة",
+    image: px(13546349, 600, 600),
+    accentGradient: "from-[#281A22]/85 via-[#140D11]/55 to-transparent",
+  },
+  {
+    id: "Frais",
+    label: "Frais & Agrumes",
+    subtitle: "Bergamote, citron vert & embruns",
+    arabicHint: "انتعاش حمضي",
+    image: px(14474484, 600, 600),
+    accentGradient: "from-[#0E222E]/90 via-[#09151D]/60 to-transparent",
+  },
+  {
+    id: "Gourmand",
+    label: "Gourmand",
+    subtitle: "Caramel, pistache, chocolat & coco",
+    arabicHint: "حلويات عطرية",
+    image: px(8482368, 600, 600),
+    accentGradient: "from-[#2B1A10]/90 via-[#160E09]/60 to-transparent",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Hero slides – flagship perfumes                                     */
+/* ------------------------------------------------------------------ */
+export interface HeroSlide {
+  id: string;
+  eyebrow: string;
+  headline: string;
+  subheadline: string;
+  ctaText: string;
+  secondaryCtaText: string;
+  featuredSlugs: string[];
+  highlightLine: string;
+  /** "collection" scrolls to the full catalogue; "add-to-cart" adds the featured bottle(s). */
+  primaryAction: "collection" | "add-to-cart";
+  /** "bestsellers" filters the catalogue to best-sellers; "quick-view" opens the featured bottle. */
+  secondaryAction: "bestsellers" | "quick-view";
+  image: string;
+}
+
+export const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "slide-9pm",
+    eyebrow: "DUO SCENT • SÉLECTION PRIVÉE MAROC",
+    headline: "L'Art du Sillage, Votre Signature.",
+    subheadline:
+      "Découvrez notre collection exclusive de parfums authentiques. Des créations intenses et raffinées, pensées pour sublimer votre présence à chaque instant.",
+    ctaText: "DÉCOUVRIR LA COLLECTION →",
+    secondaryCtaText: "NOS BEST-SELLERS",
+    featuredSlugs: ["9pm-night-out-rebel"],
+    highlightLine:
+      "Fragrances 100% Authentiques • Paiement à la livraison partout au Maroc",
+    primaryAction: "collection",
+    secondaryAction: "bestsellers",
+    image: px(16239693, 1920, 1080),
+  },
+  {
+    id: "slide-liquid-brun",
+    eyebrow: "FRENCH AVENUE • ÉLIXIR GOURMAND CULTE",
+    headline: "Liquid Brun :\nVanille, Chocolat & Épices d’Or",
+    subheadline:
+      "Une signature chaude et addictive où la vanille fondante rencontre le cacao et les épices précieuses. Tenue exceptionnelle sur peau et vêtements.",
+    ctaText: "ACHETER MAINTENANT",
+    secondaryCtaText: "APERÇU RAPIDE",
+    featuredSlugs: ["liquid-brun"],
+    highlightLine: "320 MAD • Livraison rapide 24h–48h",
+    primaryAction: "add-to-cart",
+    secondaryAction: "quick-view",
+    image: px(37127787, 1920, 1080),
+  },
+  {
+    id: "slide-confessions",
+    eyebrow: "LATTAFA • LE DUO DES AMOUREUX",
+    headline: "His & Her Confessions :\nDeux Esprits, Une Signature",
+    subheadline:
+      "Lui : cannelle, iris et vanille. Elle : jasmin, tubéreuse et vanille. Un duo complice pensé pour être porté ensemble.",
+    ctaText: "ACHETER MAINTENANT",
+    secondaryCtaText: "DÉCOUVRIR LE DUO",
+    featuredSlugs: ["his-confession", "her-confession"],
+    highlightLine: "280 MAD chacun • Livraison gratuite pour le duo",
+    primaryAction: "add-to-cart",
+    secondaryAction: "quick-view",
+    image: px(30618765, 1920, 1080),
+  },
+];
+
+export const MOROCCAN_CITIES = [
+  "Casablanca",
+  "Rabat",
+  "Marrakech",
+  "Tanger",
+  "Fès",
+  "Agadir",
+  "Meknès",
+  "Oujda",
+  "Kénitra",
+  "Tétouan",
+  "Salé",
+  "Mohammédia",
+  "El Jadida",
+  "Temara",
+  "Béni Mellal",
+  "Nador",
+  "Safi",
+  "Essaouira",
+  "Khouribga",
+  "Settat",
+  "Laâyoune",
+  "Dakhla",
+  "Autre ville au Maroc",
+];
+
+/* ------------------------------------------------------------------ */
+/* EXACT 43-perfume catalog                                            */
+/* ------------------------------------------------------------------ */
+type Gender = "Homme" | "Femme" | "Unisex";
+type Family = "Vanille" | "Oud" | "Boisé" | "Floral" | "Frais" | "Gourmand";
+
+// [name, brand, gender, price, original|null, discount|null, families, notes(3), primaryImg, secondaryImg, flags]
+type Row = [
+  string,
+  string,
+  Gender,
+  number,
+  number | null,
+  number | null,
+  Family[],
+  [string, string, string],
+  number | string,
+  number,
+  string
+];
+
+const ROWS: Row[] = [
+  // --- MEN & UNISEX COLLECTION ---
+  ["9pm Night Out / Rebel", "Afnan", "Homme", 250, null, null, ["Boisé", "Frais"], ["Épicé", "Boisé", "Agrumes"], "/images/products/9pm-rebel.jpg", 12556542, "bn"],
+  ["Liquid Brun", "French Avenue", "Unisex", 320, null, null, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], 30981935, 39179564, "bn"],
+  ["Voux Turquoise", "Paris Corner", "Unisex", 180, null, null, ["Frais"], ["Frais", "Fruité", "Ambre"], 11295244, 17461553, "b"],
+  ["Your Touch Intense", "Maison Alhambra", "Homme", 180, null, null, ["Vanille", "Gourmand"], ["Épices chaudes", "Châtaigne", "Vanille"], 11216317, 7472986, "b"],
+  ["Mawj Moscow Mule", "Paris Corner", "Unisex", 240, null, null, ["Frais", "Boisé"], ["Gingembre", "Citron vert", "Boisé"], 28745493, 14466498, "n"],
+  ["Qaed Al Fursan Unlimited", "Lattafa", "Unisex", 150, null, null, ["Vanille", "Gourmand"], ["Noix de coco", "Ananas", "Vanille"], 15926320, 12402366, "b"],
+  ["Jean Lowe Verde Aura", "Maison Alhambra", "Homme", 240, null, null, ["Frais", "Boisé"], ["Vert frais", "Agrumes", "Boisé"], 14402559, 29395415, "n"],
+  ["Rayhaan Ocean Rush", "Rayhaan", "Homme", 400, null, null, ["Frais"], ["Aquatique", "Marin", "Agrumes"], 20419734, 12741172, "b"],
+  ["Rayhaan Lion", "Rayhaan", "Homme", 400, null, null, ["Boisé"], ["Épicé", "Ambre", "Boisé"], 13767418, 37127787, ""],
+  ["Rayhaan Imperia Intense", "Rayhaan", "Homme", 400, null, null, ["Boisé"], ["Fruité", "Boisé", "Fumé"], 16239693, 6958875, "n"],
+  ["Rayhaan Corium", "Rayhaan", "Homme", 400, null, null, ["Boisé"], ["Cuir", "Épices", "Ambre"], 21008941, 3059609, ""],
+  ["Pacific Rayhaan Parfum Homme 100ml", "Rayhaan", "Homme", 400, null, null, ["Frais", "Boisé"], ["Frais", "Agrumes", "Boisé"], 12741172, 20419734, ""],
+  ["Proud of You Amber", "Fragrance World", "Homme", 150, null, null, ["Vanille"], ["Ambre", "Vanille", "Lavande"], 12456274, 13767420, ""],
+  ["Venti", "Fragrance World", "Homme", 150, null, null, ["Frais", "Boisé"], ["Frais", "Aromatique", "Boisé"], 29395415, 9202848, ""],
+  ["Bois De Bois", "Fragrance World", "Unisex", 250, null, null, ["Oud", "Boisé"], ["Oud", "Boisé", "Épicé"], 11482468, 30618765, ""],
+  ["Fantasme Jean Lowe", "Maison Alhambra", "Homme", 240, null, null, ["Frais", "Boisé"], ["Agrumes", "Boisé", "Musc"], 9202848, 29611647, ""],
+  ["Summer Vibes Jean Lowe", "Maison Alhambra", "Unisex", 240, null, null, ["Frais"], ["Tropical", "Agrumes", "Frais"], 35152910, 28745493, "n"],
+  ["Aether", "French Avenue", "Unisex", 300, null, null, ["Frais", "Boisé"], ["Pomme verte", "Bergamote", "Cèdre"], 29611647, 14402559, "n"],
+  ["Ebene", "Maison Alhambra", "Unisex", 220, null, null, ["Boisé"], ["Bois d’ébène", "Encens", "Ambre"], 6958875, 11482468, ""],
+  ["Optimystic", "Fragrance World", "Homme", 180, null, null, ["Frais", "Boisé"], ["Frais", "Épicé", "Boisé"], 7472986, 3059609, ""],
+  ["The Kingdom Pour Homme", "Lattafa", "Homme", 250, 400, 38, ["Vanille", "Boisé"], ["Lavande", "Tabac", "Vanille"], 13767420, 38727784, "b"],
+  ["The Kingdom (المملكة)", "Lattafa", "Homme", 280, 439, 36, ["Boisé"], ["Oriental", "Boisé", "Ambre"], 37885619, 13767418, "b"],
+  ["Qaed Al Fursan", "Lattafa", "Homme", 150, 280, 46, ["Oud"], ["Ananas", "Safran", "Oud"], 12402366, 15926320, "b"],
+  ["Now Rave", "Lattafa", "Homme", 170, 299, 43, ["Gourmand", "Boisé"], ["Fruité", "Sucré", "Boisé"], 14736081, 35152910, "n"],
+  ["His Confession", "Lattafa", "Homme", 280, null, null, ["Vanille", "Gourmand"], ["Cannelle", "Iris", "Vanille"], 3059609, 16239693, "bn"],
+  // --- WOMEN COLLECTION ---
+  ["Atheeri", "Lattafa", "Femme", 300, null, null, ["Floral"], ["Floral", "Fruité", "Oriental"], 36389333, 20678436, "b"],
+  ["Nora", "Lattafa", "Femme", 200, null, null, ["Floral", "Vanille"], ["Floral sucré", "Vanille", "Musc"], 29395412, 713042, ""],
+  ["Lattafa Haya", "Lattafa", "Femme", 200, 330, 39, ["Gourmand", "Vanille"], ["Champagne", "Fraise", "Vanille"], 32645088, 17941998, "bn"],
+  ["Eclaire Banoffi", "Lattafa", "Femme", 230, null, null, ["Gourmand", "Vanille"], ["Caramel", "Banane", "Vanille gourmande"], 39179564, 12456274, "n"],
+  ["Yara Elixir", "Lattafa", "Femme", 200, null, null, ["Floral", "Gourmand"], ["Floral sucré", "Fruits tropicaux", "Musc"], 17941998, 32645088, "b"],
+  ["Ana Abiyedh Coral", "Lattafa", "Femme", 150, 279, 46, ["Floral", "Frais"], ["Pastèque", "Floral", "Musc"], 9464725, 14736081, ""],
+  ["Rayhaan Floriana", "Rayhaan", "Femme", 400, null, null, ["Floral", "Frais"], ["Fleurs blanches", "Agrumes", "Musc"], 34154866, 13546349, ""],
+  ["Rayhaan Ayka", "Rayhaan", "Femme", 400, null, null, ["Floral", "Vanille"], ["Floral sucré", "Ambre", "Vanille"], 20678436, 37127787, ""],
+  ["Rayhaan Pretty In Pink", "Rayhaan", "Femme", 400, null, null, ["Floral"], ["Rose", "Pivoine", "Fruité"], 15097508, 9464723, "n"],
+  ["Jouri", "Lattafa", "Femme", 200, null, null, ["Floral", "Oud"], ["Rose de Damas", "Oud", "Ambre"], 30618765, 26600130, "b"],
+  ["Inizio for Her EDP 100ml", "Fragrance World", "Femme", 250, null, null, ["Floral", "Boisé"], ["Floral", "Boisé", "Musc"], 1961788, 8625543, ""],
+  ["Yes I Am The Queen Lady", "Geparlys", "Femme", 300, null, null, ["Floral", "Vanille"], ["Fruité", "Floral", "Vanille"], 8625543, 6357475, ""],
+  ["Prohibit Rouge", "Fragrance World", "Femme", 150, null, null, ["Floral", "Boisé"], ["Tubéreuse", "Fleur d’oranger", "Patchouli"], 26600130, 35152910, ""],
+  ["Eclat De Lune", "Maison Alhambra", "Femme", 180, null, null, ["Floral", "Vanille"], ["Fleurs blanches", "Vanille", "Musc"], 8624586, 29395412, ""],
+  ["Ideal L'intense", "Fragrance World", "Femme", 150, null, null, ["Gourmand", "Floral", "Vanille"], ["Amande", "Rose", "Vanille"], 713042, 6357475, ""],
+  ["Noor", "Riiffs", "Femme", 450, null, null, ["Floral"], ["Floral oriental", "Safran", "Ambre"], 10924522, 37885619, "n"],
+  ["Eclaire Pistache", "Lattafa", "Femme", 230, null, null, ["Gourmand", "Vanille"], ["Pistache", "Crème", "Vanille"], 19272234, 9464726, "n"],
+  ["Her Confession", "Lattafa", "Femme", 280, null, null, ["Floral", "Vanille"], ["Jasmin", "Tubéreuse", "Vanille"], 36389336, 5564227, "bn"],
+];
+
+const DARK_IMAGES = new Set<number | string>([
+  "/images/products/9pm-rebel.jpg",
+  30981935, 11216317, 16239693, 21008941, 11482468, 6958875, 3059609,
+  13767420, 37885619, 30618765, 10924522, 14402559, 13767418,
+]);
+
+export function slugify(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const GENDER_PHRASE: Record<Gender, string> = {
+  Homme: "masculine",
+  Femme: "féminine",
+  Unisex: "mixte",
+};
+
+export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
+  const [name, brand, gender, price, original, discount, families, notes, img1, , flags] = row;
+  const i = idx + 1;
+  const [top, heart, base] = notes;
+  return {
+    slug: slugify(name),
+    name,
+    brand,
+    gender,
+    priceMad: price,
+    originalPriceMad: original ?? price,
+    discountPercent: discount ?? 0,
+    volumeMl: 100,
+    concentration: "Eau de Parfum",
+    shortTagline: notes.join(" • "),
+    description: `${name} de ${brand} : une création ${GENDER_PHRASE[gender]} au caractère affirmé. Elle s’ouvre sur des accents de ${top.toLowerCase()}, révèle un cœur de ${heart.toLowerCase()} et s’installe sur un fond de ${base.toLowerCase()} pour un sillage remarquable et une excellente tenue. Flacon authentique, livré partout au Maroc avec paiement à la livraison.`,
+    notesTags: families,
+    topNotes: top,
+    heartNotes: heart,
+    baseNotes: base,
+    // Local studio shots served from /public/images/<slug>.jpg (detail angle: <slug>-detail.jpg).
+    // If a file is missing, <ProductImage> shows the DUO SCENT placeholder card.
+    imagePrimary: `/images/${slugify(name)}.jpg`,
+    imageSecondary: `/images/${slugify(name)}-detail.jpg`,
+    backdropTone: DARK_IMAGES.has(img1) ? "dark" : "light",
+    isBestSeller: flags.includes("b"),
+    isNewArrival: flags.includes("n"),
+    stock: 8 + ((i * 13) % 30),
+    rating: (4.7 + ((i * 7) % 4) / 10).toFixed(1),
+    reviewCount: 48 + ((i * 37) % 260),
+    sortOrder: i,
+  };
+});

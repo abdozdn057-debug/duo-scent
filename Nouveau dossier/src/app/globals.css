@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-alabaster: #f8f8f8;
+  --color-alabaster-warm: #f1f1f1;
+  --color-obsidian: #0f0f0f;
+  --color-obsidian-soft: #141418;
+  --color-gold: #c5a059;
+  --color-gold-light: #d9bd7f;
+  --color-gold-dark: #9f7d3a;
+}
+
+@layer utilities {
+  .bg-brushed-gold {
+    background: linear-gradient(
+      135deg,
+      #b99249 0%,
+      #dfc286 48%,
+      #c49e54 100%
+    );
+  }
+
+  .text-brushed-gold {
+    background: linear-gradient(
+      135deg,
+      #c5a059 0%,
+      #ecd49e 50%,
+      #b68f46 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gold-hairline {
+    border-color: rgba(197, 160, 89, 0.28);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0f0f0f;
+}
+::-webkit-scrollbar-thumb {
+  background: #332c20;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c5a059;
+}

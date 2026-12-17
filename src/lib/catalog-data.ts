@@ -303,14 +303,14 @@ type Row = [
   Family[],
   [string, string, string],
   number | string,
-  number,
+  number | string,
   string
 ];
 
 const ROWS: Row[] = [
   // --- MEN & UNISEX COLLECTION ---
   ["9pm Night Out / Rebel", "Afnan", "Homme", 250, null, null, ["Boisé", "Frais"], ["Épicé", "Boisé", "Agrumes"], "/images/products/9pm-rebel.jpg", 12556542, "bn"],
-  ["Liquid Brun", "French Avenue", "Unisex", 320, null, null, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], 30981935, 39179564, "bn"],
+  ["Liquid Brun", "French Avenue", "Unisex", 320, null, null, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], "/images/products/liquid-brun.jpg", "/images/products/liquid-brun-2.jpg", "bn"],
   ["Voux Turquoise", "Paris Corner", "Unisex", 180, null, null, ["Frais"], ["Frais", "Fruité", "Ambre"], 11295244, 17461553, "b"],
   ["Your Touch Intense", "Maison Alhambra", "Homme", 180, null, null, ["Vanille", "Gourmand"], ["Épices chaudes", "Châtaigne", "Vanille"], 11216317, 7472986, "b"],
   ["Mawj Moscow Mule", "Paris Corner", "Unisex", 240, null, null, ["Frais", "Boisé"], ["Gingembre", "Citron vert", "Boisé"], 28745493, 14466498, "n"],
@@ -399,8 +399,7 @@ export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
     // Local studio shots served from /public/images/<slug>.jpg (detail angle: <slug>-detail.jpg).
     // If a file is missing, <ProductImage> shows the DUO SCENT placeholder card.
     imagePrimary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}.jpg`,
-    imageSecondary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`,
-    backdropTone: DARK_IMAGES.has(img1) ? "dark" : "light",
+imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`),    backdropTone: DARK_IMAGES.has(img1) ? "dark" : "light",
     isBestSeller: flags.includes("b"),
     isNewArrival: flags.includes("n"),
     stock: 8 + ((i * 13) % 30),

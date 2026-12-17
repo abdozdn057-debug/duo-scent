@@ -335,6 +335,9 @@ const ROWS: Row[] = [
   ["Now Rave", "Lattafa", "Homme", 170, 299, 43, ["Gourmand", "Boisé"], ["Fruité", "Sucré", "Boisé"], "/images/products/now-rave.jpg", "/images/products/now-rave2.jpg", "n"],
   ["His Confession", "Lattafa", "Homme", 280, null, null, ["Vanille", "Gourmand"], ["Cannelle", "Iris", "Vanille"], "/images/products/His-Confession.jpg", "/images/products/His-Confession2.jpg", "bn"],
   ["Proud of You Intense", "Fragrance World", "Homme", 200, null, null, ["Vanille", "Boisé"], ["Châtaigne", "Vanille", "Ambre"], "/images/products/Proud-Of-You-Intense.jpg", "/images/products/Proud-Of-You-Intense2.jpg", "n"],
+  ["Musamam White Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Frais"], ["Épices", "Noix de coco", "Bois de santal"], "/images/products/Musamam-White-Intense.jpg", "/images/products/Musamam-White-Intense2.jpg", "n"],
+["Musamam", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Oud"], ["Safran", "Cuir", "Bois d'agar"], "/images/products/Musamam-Lattafa-Unisexe.jpg", "/images/products/Musamam-Lattafa-Unisexe2.jpg", "n"],
+["Musamam Black Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Vanille"], ["Lavande", "Fève tonka", "Cèdre"], "/images/products/Musamam-Black-Intense.jpg", "/images/products/Musamam-Black-Intense2.jpg", "n"],
   // --- WOMEN COLLECTION ---
   ["Atheeri", "Lattafa", "Femme", 300, null, null, ["Floral"], ["Floral", "Fruité", "Oriental"], "/images/products/Atheeri.jpg", "/images/products/Atheeri2.jpg", "b"],
   ["Nora", "Lattafa", "Femme", 200, null, null, ["Floral", "Vanille"], ["Floral sucré", "Vanille", "Musc"], "/images/products/Nora.jpg", "/images/products/Nora.jpg", ""],

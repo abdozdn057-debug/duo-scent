@@ -338,6 +338,7 @@ const ROWS: Row[] = [
   ["Musamam White Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Frais"], ["Épices", "Noix de coco", "Bois de santal"], "/images/products/Musamam-White-Intense.jpg", "/images/products/Musamam-White-Intense2.jpg", "n"],
 ["Musamam", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Oud"], ["Safran", "Cuir", "Bois d'agar"], "/images/products/Musamam-Lattafa-Unisexe.jpg", "/images/products/Musamam-Lattafa-Unisexe2.jpg", "n"],
 ["Musamam Black Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Vanille"], ["Lavande", "Fève tonka", "Cèdre"], "/images/products/Musamam-Black-Intense.jpg", "/images/products/Musamam-Black-Intense2.jpg", "n"],
+  ["Urban Man Elixir", "Armaf", "Homme", 299, null, null, ["Frais", "Boisé"], ["Bergamote", "Lavande", "Ambroxan"], "/images/products/Urban-Man-Elixir.jpg", "/images/products/Urban-Man-Elixir.jpg", "n"],
   // --- WOMEN COLLECTION ---
   ["Atheeri", "Lattafa", "Femme", 300, null, null, ["Floral"], ["Floral", "Fruité", "Oriental"], "/images/products/Atheeri.jpg", "/images/products/Atheeri2.jpg", "b"],
   ["Nora", "Lattafa", "Femme", 200, null, null, ["Floral", "Vanille"], ["Floral sucré", "Vanille", "Musc"], "/images/products/Nora.jpg", "/images/products/Nora.jpg", ""],

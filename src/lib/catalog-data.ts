@@ -398,8 +398,8 @@ export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
     baseNotes: base,
     // Local studio shots served from /public/images/<slug>.jpg (detail angle: <slug>-detail.jpg).
     // If a file is missing, <ProductImage> shows the DUO SCENT placeholder card.
-    imagePrimary: `/images/${slugify(name)}.jpg`,
-    imageSecondary: `/images/${slugify(name)}-detail.jpg`,
+    imagePrimary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}.jpg`,
+    imageSecondary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`,
     backdropTone: DARK_IMAGES.has(img1) ? "dark" : "light",
     isBestSeller: flags.includes("b"),
     isNewArrival: flags.includes("n"),

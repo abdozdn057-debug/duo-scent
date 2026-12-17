@@ -309,8 +309,8 @@ type Row = [
 
 const ROWS: Row[] = [
   // --- MEN & UNISEX COLLECTION ---
-  ["9pm Night Out / Rebel", "Afnan", "Homme", 250, null, null, ["Boisé", "Frais"], ["Épicé", "Boisé", "Agrumes"], "/images/products/9pm-rebel.jpg", 12556542, "bn"],
-  ["Liquid Brun", "French Avenue", "Unisex", 320, null, null, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], "/images/products/liquid-brun.jpg", "/images/products/liquid-brun-2.jpg", "bn"],
+  ["9pm Night Out / Rebel", "Afnan", "Homme", 600, null, null, ["Boisé", "Frais"], ["Épicé", "Boisé", "Agrumes"], "/images/products/9pm-rebel.jpg", 12556542, "bn"],
+  ["Liquid Brun", "French Avenue", "Unisex", 400, 600, 33, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], "/images/products/liquid-brun.jpg", "/images/products/liquid-brun-2.jpg", "bn"],
   ["Voux Turquoise", "Paris Corner", "Unisex", 180, null, null, ["Frais"], ["Frais", "Fruité", "Ambre"], "/images/products/Voux-Turquoise.jpg", "/images/products/Voux-Turquoise2.jpg", "b"],
   ["Your Touch Intense", "Maison Alhambra", "Homme", 180, null, null, ["Vanille", "Gourmand"], ["Épices chaudes", "Châtaigne", "Vanille"], "/images/products/your-touch-intense.jpg", "/images/products/your-touch-intense2.jpg", "b"],
   ["Mawj Moscow Mule", "Paris Corner", "Unisex", 240, null, null, ["Frais", "Boisé"], ["Gingembre", "Citron vert", "Boisé"],"/images/products/Mawj-Moscow.jpg", "/images/products/Mawj-Moscow.jpg", "n"],

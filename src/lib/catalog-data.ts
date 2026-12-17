@@ -311,7 +311,7 @@ const ROWS: Row[] = [
   // --- MEN & UNISEX COLLECTION ---
   ["9pm Night Out / Rebel", "Afnan", "Homme", 250, null, null, ["Boisé", "Frais"], ["Épicé", "Boisé", "Agrumes"], "/images/products/9pm-rebel.jpg", 12556542, "bn"],
   ["Liquid Brun", "French Avenue", "Unisex", 320, null, null, ["Vanille", "Gourmand"], ["Vanille", "Chocolat", "Épices chaudes"], "/images/products/liquid-brun.jpg", "/images/products/liquid-brun-2.jpg", "bn"],
-  ["Voux Turquoise", "Paris Corner", "Unisex", 180, null, null, ["Frais"], ["Frais", "Fruité", "Ambre"], 11295244, 17461553, "b"],
+  ["Voux Turquoise", "Paris Corner", "Unisex", 180, null, null, ["Frais"], ["Frais", "Fruité", "Ambre"], "/images/products/voux-turquoise.jpg", "/images/products/turquoise 2.jpg", "b"],
   ["Your Touch Intense", "Maison Alhambra", "Homme", 180, null, null, ["Vanille", "Gourmand"], ["Épices chaudes", "Châtaigne", "Vanille"], 11216317, 7472986, "b"],
   ["Mawj Moscow Mule", "Paris Corner", "Unisex", 240, null, null, ["Frais", "Boisé"], ["Gingembre", "Citron vert", "Boisé"], 28745493, 14466498, "n"],
   ["Qaed Al Fursan Unlimited", "Lattafa", "Unisex", 150, null, null, ["Vanille", "Gourmand"], ["Noix de coco", "Ananas", "Vanille"], 15926320, 12402366, "b"],

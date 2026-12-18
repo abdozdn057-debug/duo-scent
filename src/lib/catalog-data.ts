@@ -358,6 +358,7 @@ const ROWS: Row[] = [
   ["Noor", "Riiffs", "Femme", 450, null, null, ["Floral"], ["Floral oriental", "Safran", "Ambre"], "/images/products/noor-riiffs.jpg", "/images/products/noor-riiffs2.jpg", "n"],
   ["Eclaire Pistache", "Lattafa", "Femme", 250, null, null, ["Gourmand", "Vanille"], ["Pistache", "Crème", "Vanille"], "/images/products/Eclaire-Pistache.jpg", "/images/products/Eclaire-Pistache2.jpg", "n"],
   ["Her Confession", "Lattafa", "Femme", 300, null, null, ["Floral", "Vanille"], ["Jasmin", "Tubéreuse", "Vanille"], "/images/products/her-confession.jpg", "/images/products/her-confession2.jpg", "bn"],
+["Irida Extrait", "French Avenue", "Unisex", 399, null, null, ["Fruité", "Frais"], ["Cerise", "Jasmin", "Vanille"], "/images/products/irida-extrait.jpg", "/images/products/irida-extrait2.jpg", "n"],
 ];
 
 const DARK_IMAGES = new Set<number | string>([

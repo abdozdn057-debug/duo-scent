@@ -476,7 +476,7 @@ export function TrustAndFooter() {
               </a>
               <div className="flex items-center gap-2.5 pt-1">
                 {[
-                  { label: "Instagram", href: "https://www.instagram.com/duoscent.ma", Icon: InstagramIcon },
+                  { label: "Instagram", href: "https://www.instagram.com/duoscent.parfums", Icon: InstagramIcon },
                   { label: "Facebook", href: "https://www.facebook.com/duoscent.ma", Icon: FacebookIcon },
                   { label: "TikTok", href: "https://www.tiktok.com/@duoscent.ma", Icon: TikTokIcon },
                   { label: "WhatsApp", href: WHATSAPP_INFO_URL, Icon: WhatsAppIcon },

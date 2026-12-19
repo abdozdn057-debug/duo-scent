@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   PackageSearch,
   Sparkles,
+  Droplets,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import {
@@ -93,6 +94,18 @@ export function Navbar() {
     setIsMobileMenuOpen(false);
   };
 
+  const handleDecantsClick = () => {
+    applyCatalogFilter({
+      gender: "all",
+      brand: "all",
+      note: "all",
+      tab: "all",
+      search: "",
+      scrollToGrid: true,
+    });
+    setIsMobileMenuOpen(false);
+  };
+
   const handleBrandClick = (brandName: string) => {
     applyCatalogFilter({
       brand: brandName,
@@ -124,7 +137,7 @@ export function Navbar() {
               <strong className="text-[#D9BD7F] font-semibold">
                 LIVRAISON GRATUITE DÈS 400 MAD (د.م.)
               </strong>{" "}
-              • Paiement à la livraison partout au Maroc (24h–48h)
+              • Décants 10ml dès 50 MAD • Paiement à la livraison
             </span>
           </div>
 
@@ -281,6 +294,16 @@ export function Navbar() {
               }`}
             >
               Unisex
+            </button>
+
+            {/* NEW: Décants Link */}
+            <button
+              type="button"
+              onClick={handleDecantsClick}
+              className="py-1.5 px-3 rounded-full border border-[#C5A059]/45 bg-[#C5A059]/10 hover:bg-[#C5A059] text-[#D9BD7F] hover:text-[#0F0F0F] transition-all inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+            >
+              <Droplets className="w-3.5 h-3.5" strokeWidth={1.8} />
+              Décants
             </button>
 
             <button
@@ -615,6 +638,18 @@ export function Navbar() {
               Unisex
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleDecantsClick}
+            className="w-full py-3 px-4 rounded-lg bg-brushed-gold text-[#0F0F0F] flex items-center justify-between text-xs uppercase tracking-widest font-bold"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Droplets className="w-4 h-4" strokeWidth={2} />
+              Décants (10ml / 20ml / 30ml)
+            </span>
+            <span className="text-[11px] font-bold">Dès 50 MAD</span>
+          </button>
 
           <button
             type="button"

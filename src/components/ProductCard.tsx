@@ -5,8 +5,9 @@ import { ProductImage } from "./ProductImage";
 import { Heart, Eye, ShoppingBag, Star } from "lucide-react";
 import type { Product } from "@/db/schema";
 import { useStore } from "@/context/StoreContext";
-import { buildProductWhatsAppUrl } from "@/lib/catalog-data";
+import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
 import { WhatsAppIcon } from "./icons";
+import { InspiredByBadge, NotesPreview } from "./PerfumeInsights";
 
 export function ProductCard({ product }: { product: Product }) {
   const {
@@ -20,6 +21,7 @@ export function ProductCard({ product }: { product: Product }) {
   const liked = isWishlisted(product.slug);
   const hasDiscount =
     product.discountPercent > 0 && product.originalPriceMad > product.priceMad;
+  const insight = getPerfumeInsight(product);
 
   return (
     <article className="group bg-white rounded-2xl border border-black/[0.07] hover:border-[#C5A059]/60 shadow-[0_8px_28px_rgba(15,15,15,0.04)] hover:shadow-[0_22px_50px_rgba(15,15,15,0.12)] transition-all duration-500 flex flex-col overflow-hidden">
@@ -137,11 +139,21 @@ export function ProductCard({ product }: { product: Product }) {
             {product.name}
           </h3>
 
-          <p className="text-xs text-[#5C5C5C] mt-1 line-clamp-1">
-            {product.shortTagline}
-          </p>
+          {/* Notes olfactives : Tête / Cœur / Fond */}
+          <NotesPreview notes={insight.notes} />
 
-          <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+          {/* Inspiré de + similarité */}
+          {insight.inspiredBy && (
+            <div className="mt-3">
+              <InspiredByBadge
+                inspiredBy={insight.inspiredBy}
+                similarity={insight.similarity}
+                variant="compact"
+              />
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-1.5 mt-3">
             <span className="text-[10px] px-2 py-0.5 rounded bg-black/[0.05] text-black/75 font-medium">
               {product.gender}
             </span>

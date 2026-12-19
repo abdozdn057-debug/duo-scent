@@ -13,8 +13,9 @@ import {
   Plus,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { buildProductWhatsAppUrl } from "@/lib/catalog-data";
+import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
 import { WhatsAppIcon } from "./icons";
+import { InspiredByBadge, NotesPyramid } from "./PerfumeInsights";
 
 export function QuickViewModal() {
   const {
@@ -42,6 +43,7 @@ export function QuickViewModal() {
   const p = quickViewProduct;
   const liked = isWishlisted(p.slug);
   const savingsMad = p.originalPriceMad - p.priceMad;
+  const insight = getPerfumeInsight(p);
 
   const hasDiscount = p.discountPercent > 0 && p.originalPriceMad > p.priceMad;
 
@@ -74,9 +76,9 @@ export function QuickViewModal() {
                 className="w-full h-full object-cover transition-all duration-500"
               />
               {hasDiscount && (
-              <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#0F0F0F] text-[#D9BD7F] border border-[#C5A059]/50 text-xs font-bold tabular-nums">
-                -{p.discountPercent}% • Économisez {savingsMad} MAD
-              </span>
+                <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#0F0F0F] text-[#D9BD7F] border border-[#C5A059]/50 text-xs font-bold tabular-nums">
+                  -{p.discountPercent}% • Économisez {savingsMad} MAD
+                </span>
               )}
             </div>
 
@@ -153,8 +155,8 @@ export function QuickViewModal() {
                 </span>
                 {hasDiscount && (
                   <span className="text-base text-[#8C867E] line-through">
-                  {p.originalPriceMad} MAD
-                </span>
+                    {p.originalPriceMad} MAD
+                  </span>
                 )}
               </div>
 
@@ -171,34 +173,19 @@ export function QuickViewModal() {
                 </span>
               </div>
 
+              {/* Inspiré de + similarité */}
+              <InspiredByBadge
+                inspiredBy={insight.inspiredBy}
+                similarity={insight.similarity}
+                variant="full"
+              />
+
               <p className="text-sm text-[#4A4742] leading-relaxed">
                 {p.description}
               </p>
 
               {/* Olfactory Pyramid */}
-              <div className="p-4 rounded-xl bg-[#F1F1F1] border border-[#C5A059]/25 space-y-2.5 text-xs">
-                <p className="text-[11px] uppercase tracking-[0.2em] font-bold text-[#7A5E26]">
-                  Pyramide Olfactive
-                </p>
-                <div>
-                  <span className="font-semibold text-[#0F0F0F]">
-                    Notes de Tête :{" "}
-                  </span>
-                  <span className="text-[#4A4742]">{p.topNotes}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-[#0F0F0F]">
-                    Notes de Cœur :{" "}
-                  </span>
-                  <span className="text-[#4A4742]">{p.heartNotes}</span>
-                </div>
-                <div>
-                  <span className="font-semibold text-[#0F0F0F]">
-                    Notes de Fond :{" "}
-                  </span>
-                  <span className="text-[#4A4742]">{p.baseNotes}</span>
-                </div>
-              </div>
+              <NotesPyramid notes={insight.notes} />
             </div>
 
             {/* Purchase Controls */}

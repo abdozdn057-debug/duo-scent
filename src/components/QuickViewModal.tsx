@@ -18,14 +18,13 @@ import { WhatsAppIcon } from "./icons";
 import { InspiredByBadge, NotesPyramid } from "./PerfumeInsights";
 import type { Product } from "@/db/schema";
 
-const SIZE_OPTIONS = [
-  { key: "100ml", label: "100 ml", sub: "Flacon", volumeMl: 100, fixedPrice: null as number | null },
-  { key: "10ml", label: "10 ml", sub: "Décant", volumeMl: 10, fixedPrice: 50 },
-  { key: "20ml", label: "20 ml", sub: "Décant", volumeMl: 20, fixedPrice: 90 },
-  { key: "30ml", label: "30 ml", sub: "Décant", volumeMl: 30, fixedPrice: 130 },
+const DECANT_OPTIONS = [
+  { key: "10ml", label: "10 ml", volumeMl: 10, price: 50 },
+  { key: "20ml", label: "20 ml", volumeMl: 20, price: 90 },
+  { key: "30ml", label: "30 ml", volumeMl: 30, price: 130 },
 ] as const;
 
-type SizeKey = (typeof SIZE_OPTIONS)[number]["key"];
+type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
 
 export function QuickViewModal() {
   const {
@@ -39,7 +38,8 @@ export function QuickViewModal() {
 
   const [activeImageIdx, setActiveImageIdx] = useState<0 | 1>(0);
   const [qty, setQty] = useState(1);
-  const [selectedSize, setSelectedSize] = useState<SizeKey>("100ml");
+  // null = Full 100ml bottle selected by default
+  const [selectedDecant, setSelectedDecant] = useState<DecantKey>(null);
 
   const [lastSlug, setLastSlug] = useState<string | null>(null);
   const currentSlug = quickViewProduct?.slug ?? null;
@@ -47,7 +47,7 @@ export function QuickViewModal() {
     setLastSlug(currentSlug);
     setActiveImageIdx(0);
     setQty(1);
-    setSelectedSize("100ml");
+    setSelectedDecant(null);
   }
 
   if (!quickViewProduct) return null;
@@ -56,25 +56,24 @@ export function QuickViewModal() {
   const liked = isWishlisted(p.slug);
   const insight = getPerfumeInsight(p);
 
-  const activeOption =
-    SIZE_OPTIONS.find((opt) => opt.key === selectedSize) ?? SIZE_OPTIONS[0];
-  const isDecant = activeOption.fixedPrice !== null;
+  const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
+  const isDecant = Boolean(activeDecant);
 
-  const displayPrice = activeOption.fixedPrice ?? p.priceMad;
+  const displayPrice = activeDecant ? activeDecant.price : p.priceMad;
   const displayOriginalPrice = isDecant ? displayPrice : p.originalPriceMad;
   const savingsMad = displayOriginalPrice - displayPrice;
-  const hasDiscount = !isDecant && p.discountPercent > 0 && p.originalPriceMad > p.priceMad;
+  const hasDiscount =
+    !isDecant && p.discountPercent > 0 && p.originalPriceMad > p.priceMad;
 
-  // Product object adjusted for cart/checkout if a decant is selected
-  const cartProduct: Product = isDecant
+  const cartProduct: Product = activeDecant
     ? {
         ...p,
-        slug: `${p.slug}-decant-${activeOption.key}`,
-        name: `${p.name} — Décant ${activeOption.label}`,
-        priceMad: displayPrice,
-        originalPriceMad: displayPrice,
+        slug: `${p.slug}-decant-${activeDecant.key}`,
+        name: `${p.name} — Décant ${activeDecant.label}`,
+        priceMad: activeDecant.price,
+        originalPriceMad: activeDecant.price,
         discountPercent: 0,
-        volumeMl: activeOption.volumeMl,
+        volumeMl: activeDecant.volumeMl,
       }
     : p;
 
@@ -111,9 +110,9 @@ export function QuickViewModal() {
                   -{p.discountPercent}% • Économisez {savingsMad} MAD
                 </span>
               )}
-              {isDecant && (
+              {activeDecant && (
                 <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-wider shadow-md">
-                  Décant {activeOption.label}
+                  Décant {activeDecant.label}
                 </span>
               )}
             </div>
@@ -163,7 +162,7 @@ export function QuickViewModal() {
           {/* Right Fragrance Details & Olfactory Pyramid */}
           <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 pr-12">
                 <span className="text-xs uppercase tracking-[0.22em] font-bold text-[#9F7D3A]">
                   {p.brand} • {p.gender}
                 </span>
@@ -196,21 +195,33 @@ export function QuickViewModal() {
                 )}
               </div>
 
-              {/* Size / Decant Selector */}
+              {/* Décants Only (10ml / 20ml / 30ml) — click again to go back to full bottle */}
               <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5E26]">
-                  Choisir la contenance :
-                </p>
-                <div className="grid grid-cols-4 gap-2">
-                  {SIZE_OPTIONS.map((opt) => {
-                    const active = selectedSize === opt.key;
-                    const price = opt.fixedPrice ?? p.priceMad;
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5E26]">
+                    Ou essayer en Décant :
+                  </p>
+                  {isDecant && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDecant(null)}
+                      className="text-[10px] underline text-[#7A5E26] hover:text-[#0F0F0F] cursor-pointer"
+                    >
+                      Revenir au flacon {p.volumeMl}ml
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {DECANT_OPTIONS.map((opt) => {
+                    const active = selectedDecant === opt.key;
                     return (
                       <button
                         key={opt.key}
                         type="button"
-                        onClick={() => setSelectedSize(opt.key)}
-                        className={`py-2 px-1.5 rounded-xl border text-center transition-all cursor-pointer ${
+                        onClick={() =>
+                          setSelectedDecant(active ? null : opt.key)
+                        }
+                        className={`py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
                           active
                             ? "bg-[#0F0F0F] border-[#C5A059] text-[#F8F8F8] shadow-sm"
                             : "bg-white border-[#0F0F0F]/15 text-[#0F0F0F] hover:border-[#C5A059]"
@@ -220,11 +231,11 @@ export function QuickViewModal() {
                           {opt.label}
                         </div>
                         <div
-                          className={`text-[10px] mt-0.5 tabular-nums font-semibold ${
+                          className={`text-[11px] mt-0.5 tabular-nums font-semibold ${
                             active ? "text-[#D9BD7F]" : "text-[#7A5E26]"
                           }`}
                         >
-                          {price} MAD
+                          {opt.price} MAD
                         </div>
                       </button>
                     );
@@ -237,7 +248,9 @@ export function QuickViewModal() {
                   {p.concentration}
                 </span>
                 <span className="px-2.5 py-1 rounded-md bg-[#ECECEC] font-medium">
-                  {isDecant ? `Décant ${activeOption.label}` : `Flacon ${p.volumeMl} ml`}
+                  {activeDecant
+                    ? `Décant ${activeDecant.label}`
+                    : `Flacon ${p.volumeMl} ml`}
                 </span>
                 <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -329,7 +342,11 @@ export function QuickViewModal() {
 
               {/* WhatsApp Direct Order */}
               <a
-                href={buildProductWhatsAppUrl(cartProduct.name, cartProduct.priceMad, qty)}
+                href={buildProductWhatsAppUrl(
+                  cartProduct.name,
+                  cartProduct.priceMad,
+                  qty
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1FB959] text-white text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 shadow-md transition-colors"

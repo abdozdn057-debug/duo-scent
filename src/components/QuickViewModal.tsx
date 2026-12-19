@@ -24,6 +24,13 @@ const DECANT_OPTIONS = [
   { key: "30ml", label: "30 ml", volumeMl: 30, price: 130 },
 ] as const;
 
+// صور الـ Décants حسب الـ slug ديال العطر والحجم
+const DECANT_IMAGES: Record<string, string> = {
+  "9pm-night-out-rebel-10ml": "/images/products/9pm-rebel-10ml.jpg",
+  // تقدر تزيد عطور أخرى من بعد بنفس الطريقة:
+  // "liquid-brun-10ml": "/images/products/liquid-brun-10ml.jpg",
+};
+
 type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
 
 function getSeasonLabel(notesTags: string[]): string {
@@ -78,6 +85,12 @@ export function QuickViewModal() {
   const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
   const isDecant = Boolean(activeDecant);
 
+  const decantImage = activeDecant
+    ? DECANT_IMAGES[`${p.slug}-${activeDecant.key}`]
+    : undefined;
+  const displayedImage =
+    decantImage ?? (activeImageIdx === 0 ? p.imagePrimary : p.imageSecondary);
+
   const displayPrice = activeDecant ? activeDecant.price : p.priceMad;
   const displayOriginalPrice = isDecant ? displayPrice : p.originalPriceMad;
   const savingsMad = displayOriginalPrice - displayPrice;
@@ -120,8 +133,8 @@ export function QuickViewModal() {
           <div className="md:col-span-6 bg-[#111115] p-5 sm:p-7 flex flex-col justify-between">
             <div className="relative aspect-[4/5] rounded-xl overflow-hidden bg-[#18181D]">
               <ProductImage
-                src={activeImageIdx === 0 ? p.imagePrimary : p.imageSecondary}
-                alt={p.name}
+                src={displayedImage}
+                alt={activeDecant ? `${p.name} ${activeDecant.label}` : p.name}
                 className="w-full h-full object-cover transition-all duration-500"
               />
               {hasDiscount && (

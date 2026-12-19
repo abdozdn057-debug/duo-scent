@@ -4,9 +4,9 @@ import React, { useState } from "react";
 import type { PerfumeNotes } from "@/lib/catalog-data";
 
 const TIERS = [
-  { key: "top", label: "Tête", long: "Notes de Tête" },
-  { key: "heart", label: "Cœur", long: "Notes de Cœur" },
-  { key: "base", label: "Fond", long: "Notes de Fond" },
+  { key: "top", label: "Tête", long: "NOTE(S) DE TÊTE" },
+  { key: "heart", label: "Cœur", long: "NOTE(S) DE CŒUR" },
+  { key: "base", label: "Fond", long: "NOTE(S) DE FOND" },
 ] as const;
 
 function getRows(notes: PerfumeNotes) {
@@ -16,7 +16,7 @@ function getRows(notes: PerfumeNotes) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Visuels des ingrédients                                             */
+/* Visuels des ingrédients (fallback icons)                            */
 /* ------------------------------------------------------------------ */
 type IconKey =
   | "flower"
@@ -35,11 +35,6 @@ type IconKey =
   | "sweet"
   | "musk";
 
-/**
- * Correspondance ingrédient → icône. Les mots-clés sont comparés sans accents
- * ni majuscules ; la première règle qui correspond l'emporte (l'ordre compte).
- * Pour ajouter un ingrédient : ajoutez un mot-clé à la bonne règle.
- */
 export const NOTE_VISUALS: { icon: IconKey; keywords: string[] }[] = [
   { icon: "flower", keywords: ["fleur", "floral", "rose", "jasmin", "tubereuse", "pivoine", "iris", "muguet", "lys", "neroli", "ylang"] },
   { icon: "pod", keywords: ["vanill", "tonka"] },
@@ -58,11 +53,35 @@ export const NOTE_VISUALS: { icon: IconKey; keywords: string[] }[] = [
   { icon: "musk", keywords: ["musc"] },
 ];
 
+const px = (id: number) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=320&w=320`;
+
 /**
- * Photos facultatives (clé = nom normalisé de l'ingrédient, ex. "vanille").
- * Si l'URL ne charge pas, l'icône prend automatiquement le relais.
+ * Photos réelles par mot-clé normalisé (sans accents ni majuscules).
+ * Si une URL échoue, l'icône or prend automatiquement le relais.
  */
-export const NOTE_IMAGES: Record<string, string> = {};
+const NOTE_IMAGE_RULES: { keywords: string[]; url: string }[] = [
+  { keywords: ["citron", "bergamote", "agrume", "orange"], url: px(14474484) },
+  { keywords: ["jasmin", "fleur", "floral", "neroli", "tubereuse"], url: px(13546349) },
+  { keywords: ["rose", "pivoine"], url: px(13546349) },
+  { keywords: ["vanille", "tonka"], url: px(12701196) },
+  { keywords: ["cannelle"], url: px(3737594) },
+  { keywords: ["epice", "safran", "poivre", "gingembre", "cardamome"], url: px(2802527) },
+  { keywords: ["ambre", "encens", "oriental"], url: px(38721543) },
+  { keywords: ["oud", "agar"], url: px(38721543) },
+  { keywords: ["bois", "cedre", "santal", "ebene", "patchouli"], url: px(7829483) },
+  { keywords: ["chocolat", "cacao", "caramel", "sucre", "gourmand", "creme"], url: px(8482368) },
+  { keywords: ["noix de coco", "coco"], url: px(1030973) },
+  { keywords: ["ananas", "tropical", "fruit"], url: px(947879) },
+  { keywords: ["pomme"], url: px(102104) },
+  { keywords: ["cerise", "fraise", "pasteque"], url: px(1153655) },
+  { keywords: ["pistache", "amande", "chataigne", "noisette"], url: px(1295572) },
+  { keywords: ["lavande", "vert", "aromatique"], url: px(207518) },
+  { keywords: ["aquatique", "marin", "frais", "ambroxan"], url: px(1295138) },
+  { keywords: ["musc"], url: px(3059609) },
+  { keywords: ["cuir"], url: px(11482468) },
+  { keywords: ["tabac", "fume"], url: px(38721543) },
+];
 
 const normalize = (s: string) =>
   s
@@ -79,11 +98,14 @@ export function getNoteVisual(name: string): {
 } {
   const key = normalize(name);
   const rule = NOTE_VISUALS.find((r) => r.keywords.some((k) => key.includes(k)));
+  const imgRule = NOTE_IMAGE_RULES.find((r) =>
+    r.keywords.some((k) => key.includes(k))
+  );
   const words = name.trim().split(/\s+/).filter(Boolean);
   const initials = (
     words.length > 1 ? words[0][0] + words[1][0] : (words[0] ?? "").slice(0, 2)
   ).toUpperCase();
-  return { icon: rule?.icon ?? null, image: NOTE_IMAGES[key], initials };
+  return { icon: rule?.icon ?? null, image: imgRule?.url, initials };
 }
 
 const ICON_PATHS: Record<IconKey, React.ReactNode> = {
@@ -192,27 +214,33 @@ function NoteIcon({ icon, className }: { icon: IconKey; className?: string }) {
   );
 }
 
-/** Vignette ronde : photo si disponible, sinon icône or, sinon initiales. */
+/** Vignette carrée : photo réelle d'ingrédient, sinon icône or, sinon initiales. */
 function NoteThumb({ name }: { name: string }) {
   const visual = getNoteVisual(name);
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C5A059]/50 bg-white text-[#9A7836]">
+    <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[#E5D8C0] bg-white shadow-sm">
       {visual.image && !failed ? (
         <img
           src={visual.image}
-          alt=""
+          alt={name}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
         />
-      ) : visual.icon ? (
-        <NoteIcon icon={visual.icon} className="h-[18px] w-[18px]" />
       ) : (
-        <span className="font-serif text-xs font-semibold">{visual.initials}</span>
+        <div className="flex h-full w-full items-center justify-center text-[#9A7836]">
+          {visual.icon ? (
+            <NoteIcon icon={visual.icon} className="h-7 w-7" />
+          ) : (
+            <span className="font-serif text-sm font-semibold">
+              {visual.initials}
+            </span>
+          )}
+        </div>
       )}
-    </span>
+    </div>
   );
 }
 
@@ -220,7 +248,6 @@ function NoteThumb({ name }: { name: string }) {
 /* Notes                                                               */
 /* ------------------------------------------------------------------ */
 
-/** Notes compactes (Tête / Cœur / Fond) pour la carte produit. */
 export function NotesPreview({ notes }: { notes: PerfumeNotes }) {
   const rows = getRows(notes);
   if (rows.length === 0) return null;
@@ -244,39 +271,39 @@ export function NotesPreview({ notes }: { notes: PerfumeNotes }) {
   );
 }
 
-/** Pyramide olfactive compacte : 3 colonnes Tête / Cœur / Fond, thème crème & or. */
+/** Pyramide olfactive visuelle en 3 colonnes (style Elegance Emiratie). */
 export function NotesPyramid({ notes }: { notes: PerfumeNotes }) {
   const rows = getRows(notes);
   if (rows.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-[#E5D8C0] bg-[#FAF8F5] px-3 py-3 sm:px-4">
-      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A7836]">
-        Pyramide Olfactive
-      </p>
+    <div className="rounded-xl border border-[#E5D8C0] bg-[#FAF8F5] p-3.5">
       <div
-        className="grid divide-x divide-[#E5D8C0]"
+        className="grid gap-3"
         style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}
       >
         {rows.map((r) => (
-          <section
-            key={r.key}
-            aria-label={r.long}
-            className="px-2 text-center first:pl-0 last:pr-0"
-          >
-            <h4 className="text-[11px] font-semibold leading-tight text-[#9A7836]">
-              {r.long}
-            </h4>
-            <ul className="mt-2 space-y-2">
+          <section key={r.key} aria-label={r.long} className="space-y-2">
+            <div className="space-y-2">
               {r.items.map((item) => (
-                <li key={item} className="flex flex-col items-center gap-1">
-                  <NoteThumb name={item} />
-                  <span className="break-words text-[12px] font-medium leading-tight text-[#1A1A1A]">
-                    {item}
-                  </span>
-                </li>
+                <NoteThumb key={item} name={item} />
               ))}
-            </ul>
+            </div>
+            <div className="pt-0.5 text-center sm:text-left">
+              <h4 className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#9A7836]">
+                {r.long}
+              </h4>
+              <ul className="mt-1 space-y-0.5">
+                {r.items.map((item) => (
+                  <li
+                    key={item}
+                    className="text-[11px] font-medium uppercase leading-snug text-[#1A1A1A]"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
         ))}
       </div>
@@ -311,10 +338,6 @@ interface InspiredByBadgeProps {
   variant?: "compact" | "full";
 }
 
-/**
- * Badge « Inspiré de ». N'affiche rien sans `inspiredBy`.
- * La pastille et la barre n'apparaissent que si `similarity` est renseignée.
- */
 export function InspiredByBadge({
   inspiredBy,
   similarity,

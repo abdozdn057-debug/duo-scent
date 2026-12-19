@@ -24,11 +24,11 @@ const DECANT_OPTIONS = [
   { key: "30ml", label: "30 ml", volumeMl: 30, price: 130 },
 ] as const;
 
-// صور الـ Décants حسب الـ slug ديال العطر والحجم
+// صورة واحدة للـ Décant كتطبق على 10ml و 20ml و 30ml كاملين (ومن غير 100ml كتبقى الكبيرة)
 const DECANT_IMAGES: Record<string, string> = {
-  "9pm-night-out-rebel-10ml": "/images/products/9pm-rebel-10ml.jpg",
-  // تقدر تزيد عطور أخرى من بعد بنفس الطريقة:
-  // "liquid-brun-10ml": "/images/products/liquid-brun-10ml.jpg",
+  "9pm-night-out-rebel": "/images/products/9pm-rebel-10ml.jpg",
+  // تقدر تزيد عطور أخرى من بعد بنفس الطريقة (غير الـ slug ديال العطر):
+  // "liquid-brun": "/images/products/liquid-brun-10ml.jpg",
 };
 
 type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
@@ -85,9 +85,8 @@ export function QuickViewModal() {
   const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
   const isDecant = Boolean(activeDecant);
 
-  const decantImage = activeDecant
-    ? DECANT_IMAGES[`${p.slug}-${activeDecant.key}`]
-    : undefined;
+  // كتطبق صورة الـ Décant على 10ml و 20ml و 30ml كاملين، و100ml كتبقى بالصورة الكبيرة
+  const decantImage = isDecant ? DECANT_IMAGES[p.slug] : undefined;
   const displayedImage =
     decantImage ?? (activeImageIdx === 0 ? p.imagePrimary : p.imageSecondary);
 
@@ -227,7 +226,7 @@ export function QuickViewModal() {
                 )}
               </div>
 
-              {/* NEW: Gender / Season / Family Badges (style Elegance Emiratie) */}
+              {/* Gender / Season / Family Badges */}
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <span className="px-3 py-1.5 border border-[#0F0F0F]/40 bg-white text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F0F0F]">
                   {genderLabel}

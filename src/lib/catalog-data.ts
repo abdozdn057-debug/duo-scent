@@ -207,9 +207,7 @@ export interface HeroSlide {
   secondaryCtaText: string;
   featuredSlugs: string[];
   highlightLine: string;
-  /** "collection" scrolls to the full catalogue; "add-to-cart" adds the featured bottle(s). */
   primaryAction: "collection" | "add-to-cart";
-  /** "bestsellers" filters the catalogue to best-sellers; "quick-view" opens the featured bottle. */
   secondaryAction: "bestsellers" | "quick-view";
   image: string;
 }
@@ -287,12 +285,11 @@ export const MOROCCAN_CITIES = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* EXACT 43-perfume catalog                                            */
+/* Catalog                                                             */
 /* ------------------------------------------------------------------ */
 type Gender = "Homme" | "Femme" | "Unisex";
 type Family = "Vanille" | "Oud" | "Boisé" | "Floral" | "Frais" | "Gourmand";
 
-// [name, brand, gender, price, original|null, discount|null, families, notes(3), primaryImg, secondaryImg, flags]
 type Row = [
   string,
   string,
@@ -336,8 +333,8 @@ const ROWS: Row[] = [
   ["His Confession", "Lattafa", "Homme", 300, null, null, ["Vanille", "Gourmand"], ["Cannelle", "Iris", "Vanille"], "/images/products/His-Confession.jpg", "/images/products/His-Confession2.jpg", "bn"],
   ["Proud of You Intense", "Fragrance World", "Homme", 200, null, null, ["Vanille", "Boisé"], ["Châtaigne", "Vanille", "Ambre"], "/images/products/Proud-Of-You-Intense.jpg", "/images/products/Proud-Of-You-Intense2.jpg", "n"],
   ["Musamam White Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Frais"], ["Épices", "Noix de coco", "Bois de santal"], "/images/products/Musamam-White-Intense.jpg", "/images/products/Musamam-White-Intense2.jpg", "n"],
-["Musamam", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Oud"], ["Safran", "Cuir", "Bois d'agar"], "/images/products/Musamam-Lattafa-Unisexe.jpg", "/images/products/Musamam-Lattafa-Unisexe2.jpg", "n"],
-["Musamam Black Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Vanille"], ["Lavande", "Fève tonka", "Cèdre"], "/images/products/Musamam-Black-Intense.jpg", "/images/products/Musamam-Black-Intense2.jpg", "n"],
+  ["Musamam", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Oud"], ["Safran", "Cuir", "Bois d'agar"], "/images/products/Musamam-Lattafa-Unisexe.jpg", "/images/products/Musamam-Lattafa-Unisexe2.jpg", "n"],
+  ["Musamam Black Intense", "Lattafa", "Unisex", 399, null, null, ["Boisé", "Vanille"], ["Lavande", "Fève tonka", "Cèdre"], "/images/products/Musamam-Black-Intense.jpg", "/images/products/Musamam-Black-Intense2.jpg", "n"],
   ["Urban Man Elixir", "Armaf", "Homme", 299, null, null, ["Frais", "Boisé"], ["Bergamote", "Lavande", "Ambroxan"], "/images/products/Urban-Man-Elixir.jpg", "/images/products/Urban-Man-Elixir.jpg", "n"],
   // --- WOMEN COLLECTION ---
   ["Atheeri", "Lattafa", "Femme", 320, null, null, ["Floral"], ["Floral", "Fruité", "Oriental"], "/images/products/Atheeri.jpg", "/images/products/Atheeri2.jpg", "b"],
@@ -358,9 +355,8 @@ const ROWS: Row[] = [
   ["Noor", "Riiffs", "Femme", 450, null, null, ["Floral"], ["Floral oriental", "Safran", "Ambre"], "/images/products/noor-riiffs.jpg", "/images/products/noor-riiffs2.jpg", "n"],
   ["Eclaire Pistache", "Lattafa", "Femme", 250, null, null, ["Gourmand", "Vanille"], ["Pistache", "Crème", "Vanille"], "/images/products/Eclaire-Pistache.jpg", "/images/products/Eclaire-Pistache2.jpg", "n"],
   ["Her Confession", "Lattafa", "Femme", 300, null, null, ["Floral", "Vanille"], ["Jasmin", "Tubéreuse", "Vanille"], "/images/products/her-confession.jpg", "/images/products/her-confession2.jpg", "bn"],
-["Irida Extrait", "French Avenue", "Unisex", 399, null, null, ["Floral", "Frais"], ["Cerise", "Jasmin", "Vanille"], "/images/products/irida-extrait.jpg", "/images/products/irida-extrait2.jpg", "n"],
+  ["Irida Extrait", "French Avenue", "Unisex", 399, null, null, ["Floral", "Frais"], ["Cerise", "Jasmin", "Vanille"], "/images/products/irida-extrait.jpg", "/images/products/irida-extrait2.jpg", "n"],
 ];
-
 
 const DARK_IMAGES = new Set<number | string>([
   "/images/products/9pm-rebel.jpg",
@@ -384,7 +380,7 @@ const GENDER_PHRASE: Record<Gender, string> = {
 };
 
 export const INITIAL_PRODUCTS: NewProduct[] = ROWS.map((row, idx) => {
-const [name, brand, gender, price, original, discount, families, notes, img1, img2, flags] = row;
+  const [name, brand, gender, price, original, discount, families, notes, img1, img2, flags] = row;
   const i = idx + 1;
   const [top, heart, base] = notes;
   return {
@@ -403,10 +399,8 @@ const [name, brand, gender, price, original, discount, families, notes, img1, im
     topNotes: top,
     heartNotes: heart,
     baseNotes: base,
-    // Local studio shots served from /public/images/<slug>.jpg (detail angle: <slug>-detail.jpg).
-    // If a file is missing, <ProductImage> shows the DUO SCENT placeholder card.
     imagePrimary: typeof img1 === "string" ? img1 : `/images/${slugify(name)}.jpg`,
-imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`),    
+    imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? img1 : `/images/${slugify(name)}-detail.jpg`),
     backdropTone: typeof img1 === "number" && DARK_IMAGES.has(img1) ? "dark" : "light",
     isBestSeller: flags.includes("b"),
     isNewArrival: flags.includes("n"),
@@ -427,11 +421,8 @@ export interface PerfumeNotes {
 }
 
 export interface PerfumeExtras {
-  /** Notes détaillées (optionnel). Sinon : dérivées de topNotes / heartNotes / baseNotes. */
   notes?: PerfumeNotes;
-  /** Parfum de référence cité à titre de comparaison, ex. "Stronger With You Intensely". */
   inspiredBy?: string;
-  /** Similarité olfactive en % (0–100). Sans valeur, seule la mention « Inspiré de » s'affiche. */
   similarity?: number;
 }
 
@@ -441,74 +432,205 @@ export interface PerfumeInsight {
   similarity?: number;
 }
 
-/**
- * Données additionnelles par parfum, indexées par slug (= slugify(name)).
- * Aucun prix, stock ou image ici : uniquement `notes`, `inspiredBy` et `similarity`.
- * Un parfum absent de cette liste s'affiche normalement, sans badge « Inspiré de ».
- *
- * Modèle à copier pour chaque parfum :
- *   "slug-du-parfum": {
- *     inspiredBy: "Nom du parfum de référence",
- *     similarity: 0,            // % à renseigner (optionnel)
- *     notes: { top: ["…"], heart: ["…"], base: ["…"] }, // optionnel
- *   },
- */
 export const PERFUME_EXTRAS: Record<string, PerfumeExtras> = {
+  // --- MEN & UNISEX COLLECTION ---
+  "9pm-night-out-rebel": {
+    inspiredBy: "Jean Paul Gaultier Ultra Male",
+    similarity: 95,
+  },
+  "liquid-brun": {
+    inspiredBy: "Parfums de Marly Althaïr",
+    similarity: 97,
+  },
+  "voux-turquoise": {
+    inspiredBy: "Xerjoff Erba Pura",
+    similarity: 95,
+  },
+  "your-touch-intense": {
+    inspiredBy: "Stronger With You Intensely",
+    similarity: 94,
+  },
+  "mawj-moscow-mule": {
+    inspiredBy: "Kilian Blue Moon Ginger Dash",
+    similarity: 93,
+  },
+  "qaed-al-fursan-unlimited": {
+    inspiredBy: "Creed Virgin Island Water / Coco Vanille",
+    similarity: 92,
+  },
+  "jean-lowe-verde-aura": {
+    inspiredBy: "Louis Vuitton Pacific Chill",
+    similarity: 94,
+  },
+  "rayhaan-ocean-rush": {
+    inspiredBy: "Versace Eau Fraîche / Invictus Aqua",
+    similarity: 93,
+  },
+  "rayhaan-lion": {
+    inspiredBy: "Jean Paul Gaultier Ultra Male",
+    similarity: 95,
+  },
+  "rayhaan-imperia-intense": {
+    inspiredBy: "Creed Aventus Absolu",
+    similarity: 95,
+  },
+  "rayhaan-corium": {
+    inspiredBy: "Stronger With You Leather",
+    similarity: 94,
+  },
+  "pacific-rayhaan-parfum-homme-100ml": {
+    inspiredBy: "Paco Rabanne Invictus Aqua",
+    similarity: 93,
+  },
+  "proud-of-you-amber": {
+    inspiredBy: "Stronger With You Amber",
+    similarity: 95,
+  },
+  "venti": {
+    inspiredBy: "Valentino Uomo Born In Roma",
+    similarity: 92,
+  },
+  "bois-de-bois": {
+    inspiredBy: "Tom Ford Oud Wood",
+    similarity: 94,
+  },
+  "fantasme-jean-lowe": {
+    inspiredBy: "Louis Vuitton L'Immensité",
+    similarity: 94,
+  },
+  "summer-vibes-jean-lowe": {
+    inspiredBy: "Louis Vuitton Afternoon Swim",
+    similarity: 95,
+  },
+  "aether": {
+    inspiredBy: "Parfums de Marly Greenley",
+    similarity: 96,
+  },
+  "ebene": {
+    inspiredBy: "Tom Ford Ébène Fumé",
+    similarity: 95,
+  },
+  "optimystic": {
+    inspiredBy: "YSL Y Eau de Parfum",
+    similarity: 93,
+  },
+  "the-kingdom-pour-homme": {
+    inspiredBy: "Jean Paul Gaultier Le Male Elixir",
+    similarity: 96,
+  },
+  "the-kingdom": {
+    inspiredBy: "Jean Paul Gaultier Le Male Elixir",
+    similarity: 95,
+  },
+  "qaed-al-fursan": {
+    inspiredBy: "Hacivat / Aventus Twist Ananas",
+    similarity: 93,
+  },
+  "now-rave": {
+    inspiredBy: "Paco Rabanne Invictus Victory / 1 Million",
+    similarity: 92,
+  },
+  "his-confession": {
+    inspiredBy: "Celine Black Tie / Givenchy Gentleman Réserve Privée",
+    similarity: 95,
+  },
   "proud-of-you-intense": {
     inspiredBy: "Stronger With You Intensely",
     similarity: 95,
   },
-  "9pm-night-out-rebel": {
-    inspiredBy: "Ultra Male",
+  "musamam-white-intense": {
+    inspiredBy: "BDK Gris Charnel / Soleil Blanc",
+    similarity: 94,
   },
-  // ---- À compléter (copiez une ligne hors commentaire et renseignez les valeurs) ----
-  // "liquid-brun": { inspiredBy: "", similarity: 0 }, // Liquid Brun (French Avenue)
-  // "voux-turquoise": { inspiredBy: "", similarity: 0 }, // Voux Turquoise (Paris Corner)
-  // "your-touch-intense": { inspiredBy: "", similarity: 0 }, // Your Touch Intense (Maison Alhambra)
-  // "mawj-moscow-mule": { inspiredBy: "", similarity: 0 }, // Mawj Moscow Mule (Paris Corner)
-  // "qaed-al-fursan-unlimited": { inspiredBy: "", similarity: 0 }, // Qaed Al Fursan Unlimited (Lattafa)
-  // "jean-lowe-verde-aura": { inspiredBy: "", similarity: 0 }, // Jean Lowe Verde Aura (Maison Alhambra)
-  // "rayhaan-ocean-rush": { inspiredBy: "", similarity: 0 }, // Rayhaan Ocean Rush (Rayhaan)
-  // "rayhaan-lion": { inspiredBy: "", similarity: 0 }, // Rayhaan Lion (Rayhaan)
-  // "rayhaan-imperia-intense": { inspiredBy: "", similarity: 0 }, // Rayhaan Imperia Intense (Rayhaan)
-  // "rayhaan-corium": { inspiredBy: "", similarity: 0 }, // Rayhaan Corium (Rayhaan)
-  // "pacific-rayhaan-parfum-homme-100ml": { inspiredBy: "", similarity: 0 }, // Pacific Rayhaan Parfum Homme 100ml (Rayhaan)
-  // "proud-of-you-amber": { inspiredBy: "", similarity: 0 }, // Proud of You Amber (Fragrance World)
-  // "venti": { inspiredBy: "", similarity: 0 }, // Venti (Fragrance World)
-  // "bois-de-bois": { inspiredBy: "", similarity: 0 }, // Bois De Bois (Fragrance World)
-  // "fantasme-jean-lowe": { inspiredBy: "", similarity: 0 }, // Fantasme Jean Lowe (Maison Alhambra)
-  // "summer-vibes-jean-lowe": { inspiredBy: "", similarity: 0 }, // Summer Vibes Jean Lowe (Maison Alhambra)
-  // "aether": { inspiredBy: "", similarity: 0 }, // Aether (French Avenue)
-  // "ebene": { inspiredBy: "", similarity: 0 }, // Ebene (Maison Alhambra)
-  // "optimystic": { inspiredBy: "", similarity: 0 }, // Optimystic (Fragrance World)
-  // "the-kingdom-pour-homme": { inspiredBy: "", similarity: 0 }, // The Kingdom Pour Homme (Lattafa)
-  // "the-kingdom": { inspiredBy: "", similarity: 0 }, // The Kingdom (المملكة) (Lattafa)
-  // "qaed-al-fursan": { inspiredBy: "", similarity: 0 }, // Qaed Al Fursan (Lattafa)
-  // "now-rave": { inspiredBy: "", similarity: 0 }, // Now Rave (Lattafa)
-  // "his-confession": { inspiredBy: "", similarity: 0 }, // His Confession (Lattafa)
-  // "musamam-white-intense": { inspiredBy: "", similarity: 0 }, // Musamam White Intense (Lattafa)
-  // "musamam": { inspiredBy: "", similarity: 0 }, // Musamam (Lattafa)
-  // "musamam-black-intense": { inspiredBy: "", similarity: 0 }, // Musamam Black Intense (Lattafa)
-  // "urban-man-elixir": { inspiredBy: "", similarity: 0 }, // Urban Man Elixir (Armaf)
-  // "atheeri": { inspiredBy: "", similarity: 0 }, // Atheeri (Lattafa)
-  // "nora": { inspiredBy: "", similarity: 0 }, // Nora (Lattafa)
-  // "lattafa-haya": { inspiredBy: "", similarity: 0 }, // Lattafa Haya (Lattafa)
-  // "eclaire-banoffi": { inspiredBy: "", similarity: 0 }, // Eclaire Banoffi (Lattafa)
-  // "yara-elixir": { inspiredBy: "", similarity: 0 }, // Yara Elixir (Lattafa)
-  // "ana-abiyedh-coral": { inspiredBy: "", similarity: 0 }, // Ana Abiyedh Coral (Lattafa)
-  // "rayhaan-floriana": { inspiredBy: "", similarity: 0 }, // Rayhaan Floriana (Rayhaan)
-  // "rayhaan-ayka": { inspiredBy: "", similarity: 0 }, // Rayhaan Ayka (Rayhaan)
-  // "rayhaan-pretty-in-pink": { inspiredBy: "", similarity: 0 }, // Rayhaan Pretty In Pink (Rayhaan)
-  // "jouri": { inspiredBy: "", similarity: 0 }, // Jouri (Lattafa)
-  // "inizio-for-her-edp-100ml": { inspiredBy: "", similarity: 0 }, // Inizio for Her EDP 100ml (Fragrance World)
-  // "yes-i-am-the-queen-lady": { inspiredBy: "", similarity: 0 }, // Yes I Am The Queen Lady (Geparlys)
-  // "prohibit-rouge": { inspiredBy: "", similarity: 0 }, // Prohibit Rouge (Fragrance World)
-  // "eclat-de-lune": { inspiredBy: "", similarity: 0 }, // Eclat De Lune (Maison Alhambra)
-  // "ideal-l-intense": { inspiredBy: "", similarity: 0 }, // Ideal L'intense (Fragrance World)
-  // "noor": { inspiredBy: "", similarity: 0 }, // Noor (Riiffs)
-  // "eclaire-pistache": { inspiredBy: "", similarity: 0 }, // Eclaire Pistache (Lattafa)
-  // "her-confession": { inspiredBy: "", similarity: 0 }, // Her Confession (Lattafa)
-  // "irida-extrait": { inspiredBy: "", similarity: 0 }, // Irida Extrait (French Avenue)
+  "musamam": {
+    inspiredBy: "Bvlgari Tygar / YSL Tuxedo Twist",
+    similarity: 93,
+  },
+  "musamam-black-intense": {
+    inspiredBy: "Armani Code Parfum / Sauvage Elixir",
+    similarity: 94,
+  },
+  "urban-man-elixir": {
+    inspiredBy: "Dior Sauvage × Creed Aventus",
+    similarity: 96,
+  },
+  // --- WOMEN COLLECTION ---
+  "atheeri": {
+    inspiredBy: "Gucci Flora Gorgeous Orchid",
+    similarity: 94,
+  },
+  "nora": {
+    inspiredBy: "Lancôme La Vie Est Belle",
+    similarity: 93,
+  },
+  "lattafa-haya": {
+    inspiredBy: "Viva La Juicy / Burbery Her Elixir",
+    similarity: 93,
+  },
+  "eclaire-banoffi": {
+    inspiredBy: "Giardini Di Toscana Bianco Latte Twist",
+    similarity: 95,
+  },
+  "yara-elixir": {
+    inspiredBy: "Dior Poison Girl / Sweet Vanilla Floral",
+    similarity: 94,
+  },
+  "ana-abiyedh-coral": {
+    inspiredBy: "Kayali Eden Sparkling Lychee",
+    similarity: 93,
+  },
+  "rayhaan-floriana": {
+    inspiredBy: "Parfums de Marly Valaya",
+    similarity: 94,
+  },
+  "rayhaan-ayka": {
+    inspiredBy: "YSL Libre Intense",
+    similarity: 95,
+  },
+  "rayhaan-pretty-in-pink": {
+    inspiredBy: "Parfums de Marly Delina",
+    similarity: 95,
+  },
+  "jouri": {
+    inspiredBy: "Maison Francis Kurkdjian Oud Satin Mood",
+    similarity: 94,
+  },
+  "inizio-for-her-edp-100ml": {
+    inspiredBy: "Initio Musk Therapy / Rehab",
+    similarity: 93,
+  },
+  "yes-i-am-the-queen-lady": {
+    inspiredBy: "Jean Paul Gaultier Scandal",
+    similarity: 94,
+  },
+  "prohibit-rouge": {
+    inspiredBy: "Givenchy L'Interdit Rouge",
+    similarity: 96,
+  },
+  "eclat-de-lune": {
+    inspiredBy: "Lancôme La Nuit Trésor",
+    similarity: 93,
+  },
+  "ideal-l-intense": {
+    inspiredBy: "Guerlain La Petite Robe Noire Intense",
+    similarity: 94,
+  },
+  "noor": {
+    inspiredBy: "Maison Francis Kurkdjian Baccarat Rouge 540",
+    similarity: 95,
+  },
+  "eclaire-pistache": {
+    inspiredBy: "Kayali Yum Pistachio Gelato",
+    similarity: 96,
+  },
+  "her-confession": {
+    inspiredBy: "Liquides Imaginaires Blanche Bête",
+    similarity: 96,
+  },
+  "irida-extrait": {
+    inspiredBy: "Mind Games French Defense",
+    similarity: 95,
+  },
 };
 
 const splitNotes = (value?: string | null): string[] =>

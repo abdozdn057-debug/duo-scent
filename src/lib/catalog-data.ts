@@ -416,3 +416,78 @@ imageSecondary: typeof img2 === "string" ? img2 : (typeof img1 === "string" ? im
     sortOrder: i,
   };
 });
+
+/* ------------------------------------------------------------------ */
+/* Fiches olfactives : notes détaillées + « Inspiré de »               */
+/* ------------------------------------------------------------------ */
+export interface PerfumeNotes {
+  top: string[];
+  heart: string[];
+  base: string[];
+}
+
+export interface PerfumeExtras {
+  /** Notes détaillées (optionnel). Sinon : dérivées de topNotes / heartNotes / baseNotes. */
+  notes?: PerfumeNotes;
+  /** Parfum de référence cité à titre de comparaison, ex. "Stronger With You Intensely". */
+  inspiredBy?: string;
+  /** Similarité olfactive en % (0–100). Sans valeur, seule la mention « Inspiré de » s'affiche. */
+  similarity?: number;
+}
+
+export interface PerfumeInsight {
+  notes: PerfumeNotes;
+  inspiredBy?: string;
+  similarity?: number;
+}
+
+/**
+ * Données additionnelles par parfum, indexées par slug (= slugify(name)).
+ * Aucun prix, stock ou image ici : uniquement `notes`, `inspiredBy` et `similarity`.
+ * Un parfum absent de cette liste s'affiche normalement, sans badge « Inspiré de ».
+ *
+ * Modèle à copier pour chaque parfum :
+ *   "slug-du-parfum": {
+ *     inspiredBy: "Nom du parfum de référence",
+ *     similarity: 0,            // % à renseigner (optionnel)
+ *     notes: { top: ["…"], heart: ["…"], base: ["…"] }, // optionnel
+ *   },
+ */
+export const PERFUME_EXTRAS: Record<string, PerfumeExtras> = {
+  "proud-of-you-intense": {
+    inspiredBy: "Stronger With You Intensely",
+    similarity: 95,
+  },
+  "9pm-night-out-rebel": {
+    inspiredBy: "Ultra Male",
+  },
+};
+
+const splitNotes = (value?: string | null): string[] =>
+  (value ?? "")
+    .split(",")
+    .map((n) => n.trim())
+    .filter(Boolean);
+
+export function getPerfumeInsight(p: {
+  slug: string;
+  topNotes?: string | null;
+  heartNotes?: string | null;
+  baseNotes?: string | null;
+}): PerfumeInsight {
+  const extra = PERFUME_EXTRAS[p.slug];
+  const similarity =
+    typeof extra?.similarity === "number"
+      ? Math.min(100, Math.max(0, Math.round(extra.similarity)))
+      : undefined;
+
+  return {
+    notes: extra?.notes ?? {
+      top: splitNotes(p.topNotes),
+      heart: splitNotes(p.heartNotes),
+      base: splitNotes(p.baseNotes),
+    },
+    inspiredBy: extra?.inspiredBy,
+    similarity,
+  };
+}

@@ -26,6 +26,22 @@ const DECANT_OPTIONS = [
 
 type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
 
+function getSeasonLabel(notesTags: string[]): string {
+  const tags = notesTags.map((t) => t.toLowerCase());
+  const isSummer = tags.some((t) => t.includes("frais") || t.includes("agrume"));
+  const isWinter = tags.some(
+    (t) =>
+      t.includes("vanille") ||
+      t.includes("oud") ||
+      t.includes("gourmand") ||
+      t.includes("ambre")
+  );
+  if (isSummer && isWinter) return "ÉTÉ / HIVER";
+  if (isSummer) return "ÉTÉ";
+  if (isWinter) return "HIVER";
+  return "ÉTÉ / HIVER";
+}
+
 export function QuickViewModal() {
   const {
     quickViewProduct,
@@ -55,6 +71,9 @@ export function QuickViewModal() {
   const p = quickViewProduct;
   const liked = isWishlisted(p.slug);
   const insight = getPerfumeInsight(p);
+  const seasonLabel = getSeasonLabel(p.notesTags);
+  const genderLabel = p.gender === "Unisex" ? "MIXTE" : p.gender.toUpperCase();
+  const mainFamily = p.notesTags[0]?.toUpperCase() ?? "PARFUM";
 
   const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
   const isDecant = Boolean(activeDecant);
@@ -164,7 +183,7 @@ export function QuickViewModal() {
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pr-12">
                 <span className="text-xs uppercase tracking-[0.22em] font-bold text-[#9F7D3A]">
-                  {p.brand} • {p.gender}
+                  {p.brand}
                 </span>
                 <div className="inline-flex items-center gap-1 text-xs">
                   <Star
@@ -195,7 +214,20 @@ export function QuickViewModal() {
                 )}
               </div>
 
-              {/* Décants Only (10ml / 20ml / 30ml) — click again to go back to full bottle */}
+              {/* NEW: Gender / Season / Family Badges (style Elegance Emiratie) */}
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <span className="px-3 py-1.5 border border-[#0F0F0F]/40 bg-white text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F0F0F]">
+                  {genderLabel}
+                </span>
+                <span className="px-3 py-1.5 border border-[#C5A059] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A5E26]">
+                  {seasonLabel}
+                </span>
+                <span className="px-3 py-1.5 border border-[#0F0F0F]/40 bg-white text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F0F0F]">
+                  {mainFamily}
+                </span>
+              </div>
+
+              {/* Décants Only (10ml / 20ml / 30ml) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5E26]">
@@ -269,7 +301,7 @@ export function QuickViewModal() {
                 {p.description}
               </p>
 
-              {/* Olfactory Pyramid */}
+              {/* Olfactory Pyramid with Real Photos */}
               <NotesPyramid notes={insight.notes} />
             </div>
 

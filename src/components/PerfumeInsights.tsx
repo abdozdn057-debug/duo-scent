@@ -198,7 +198,7 @@ function NoteThumb({ name }: { name: string }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <span className="relative flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C5A059]/55 bg-gradient-to-br from-[#2A2216] via-[#14110B] to-[#0A0A0A] text-[#D9BD7F] shadow-[inset_0_0_14px_rgba(197,160,89,0.18)]">
+    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#C5A059]/50 bg-white text-[#9A7836]">
       {visual.image && !failed ? (
         <img
           src={visual.image}
@@ -208,11 +208,9 @@ function NoteThumb({ name }: { name: string }) {
           className="h-full w-full object-cover"
         />
       ) : visual.icon ? (
-        <NoteIcon icon={visual.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+        <NoteIcon icon={visual.icon} className="h-[18px] w-[18px]" />
       ) : (
-        <span className="font-serif text-base font-semibold tracking-wide">
-          {visual.initials}
-        </span>
+        <span className="font-serif text-xs font-semibold">{visual.initials}</span>
       )}
     </span>
   );
@@ -246,33 +244,34 @@ export function NotesPreview({ notes }: { notes: PerfumeNotes }) {
   );
 }
 
-/** Pyramide olfactive en cartes visuelles noir & or pour l'aperçu rapide. */
+/** Pyramide olfactive compacte : 3 colonnes Tête / Cœur / Fond, thème crème & or. */
 export function NotesPyramid({ notes }: { notes: PerfumeNotes }) {
   const rows = getRows(notes);
   if (rows.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-[#C5A059]/35 bg-[#0F0F0F] p-4 sm:p-5">
-      <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9BD7F]">
+    <div className="rounded-xl border border-[#E5D8C0] bg-[#FAF8F5] px-3 py-3 sm:px-4">
+      <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A7836]">
         Pyramide Olfactive
       </p>
-      <div className="space-y-5">
+      <div
+        className="grid divide-x divide-[#E5D8C0]"
+        style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }}
+      >
         {rows.map((r) => (
-          <section key={r.key} aria-label={r.long}>
-            <div className="mb-2.5 flex items-center gap-3">
-              <h4 className="whitespace-nowrap font-serif text-base font-semibold text-[#F8F8F8]">
-                {r.long}
-              </h4>
-              <span className="h-px flex-1 bg-gradient-to-r from-[#C5A059]/50 to-transparent" />
-            </div>
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <section
+            key={r.key}
+            aria-label={r.long}
+            className="px-2 text-center first:pl-0 last:pr-0"
+          >
+            <h4 className="text-[11px] font-semibold leading-tight text-[#9A7836]">
+              {r.long}
+            </h4>
+            <ul className="mt-2 space-y-2">
               {r.items.map((item) => (
-                <li
-                  key={item}
-                  className="flex flex-col items-center gap-2 rounded-xl border border-[#C5A059]/25 bg-white/[0.03] px-1.5 py-3 text-center"
-                >
+                <li key={item} className="flex flex-col items-center gap-1">
                   <NoteThumb name={item} />
-                  <span className="line-clamp-2 break-words text-[11px] font-medium leading-tight text-[#E8E2D5]">
+                  <span className="break-words text-[12px] font-medium leading-tight text-[#1A1A1A]">
                     {item}
                   </span>
                 </li>

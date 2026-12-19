@@ -31,7 +31,7 @@ export function HeroCarousel() {
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(nextSlide, 6500);
+    const t = setInterval(nextSlide, 4500);
     return () => clearInterval(t);
   }, [paused, nextSlide]);
 
@@ -234,36 +234,9 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      {/* Controls */}
+      {/* Navigation arrows only (01 - 02 - 03 removed) */}
       <div className="absolute bottom-6 inset-x-0 z-30">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {HERO_SLIDES.map((s, idx) => {
-              const active = idx === current;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setCurrent(idx)}
-                  aria-label={`Diapositive ${idx + 1}`}
-                  className="group flex items-center gap-2 cursor-pointer"
-                >
-                  <span
-                    className={`text-xs font-semibold tabular-nums ${
-                      active ? "text-[#D9BD7F]" : "text-white/45 group-hover:text-white/75"
-                    }`}
-                  >
-                    0{idx + 1}
-                  </span>
-                  <span
-                    className={`h-[2px] rounded-full transition-all duration-500 ${
-                      active ? "w-12 bg-[#C5A059]" : "w-5 bg-white/25 group-hover:bg-white/50"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-end">
           <div className="flex items-center gap-2">
             <button
               type="button"

@@ -50,10 +50,6 @@ export function DualGenderBanners() {
                 <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#F8F8F8] leading-tight">
                   Collection Pour Lui
                 </h2>
-                <p className="text-xs sm:text-sm text-[#E8E2D5]/80 leading-relaxed">
-                  25 signatures Homme & Unisex : 9pm Night Out, Liquid Brun, The
-                  Kingdom, His Confession, Rayhaan Ocean Rush, Bois De Bois…
-                </p>
                 <div className="pt-2">
                   <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.15em] group-hover:translate-x-1 transition-transform">
                     Découvrir Pour Lui
@@ -82,7 +78,7 @@ export function DualGenderBanners() {
             }`}
           >
             <img
-              src="https://images.pexels.com/photos/21574949/pexels-photo-21574949.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=900&w=1400"
+              src="/images/pour-elle.jpg"
               alt="Collection Pour Elle – Duo Scent Maroc"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
@@ -103,10 +99,6 @@ export function DualGenderBanners() {
                 <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#F8F8F8] leading-tight">
                   Collection Pour Elle
                 </h2>
-                <p className="text-xs sm:text-sm text-[#E8E2D5]/80 leading-relaxed">
-                  18 élixirs féminins : Her Confession, Yara Elixir, Atheeri,
-                  Lattafa Haya, Eclaire Pistache, Noor de Riiffs…
-                </p>
                 <div className="pt-2">
                   <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.15em] group-hover:translate-x-1 transition-transform">
                     Découvrir Pour Elle

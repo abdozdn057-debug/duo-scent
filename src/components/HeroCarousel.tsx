@@ -129,10 +129,7 @@ export function HeroCarousel() {
               {slide.headline}
             </h1>
 
-            {/* Subheadline */}
-            <p className="text-sm sm:text-base lg:text-lg text-white/80 max-w-2xl leading-relaxed">
-              {slide.subheadline}
-            </p>
+           
 
             {/* Highlight line */}
             <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-[#D9BD7F] font-medium">

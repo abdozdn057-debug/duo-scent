@@ -270,10 +270,15 @@ export function TrustAndFooter() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-[#2B2926] mb-1.5">
+                    <label
+                      htmlFor="contact-subject"
+                      className="block text-xs font-bold uppercase tracking-wider text-[#2B2926] mb-1.5"
+                    >
                       Sujet
                     </label>
                     <select
+                      id="contact-subject"
+                      aria-label="Sujet de la demande"
                       value={contactSubject}
                       onChange={(e) => setContactSubject(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl bg-[#F8F8F8] border border-[#0F0F0F]/12 focus:border-[#C5A059] outline-none text-sm cursor-pointer"

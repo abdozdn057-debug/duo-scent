@@ -7,7 +7,7 @@ import type { Product } from "@/db/schema";
 import { useStore } from "@/context/StoreContext";
 import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
 import { WhatsAppIcon } from "./icons";
-import { InspiredByBadge, NotesPreview } from "./PerfumeInsights";
+import { InspiredByBadge } from "./PerfumeInsights";
 
 export function ProductCard({ product }: { product: Product }) {
   const {
@@ -138,9 +138,6 @@ export function ProductCard({ product }: { product: Product }) {
           >
             {product.name}
           </h3>
-
-          {/* Notes olfactives : Tête / Cœur / Fond */}
-          <NotesPreview notes={insight.notes} />
 
           {/* Inspiré de + similarité */}
           {insight.inspiredBy && (

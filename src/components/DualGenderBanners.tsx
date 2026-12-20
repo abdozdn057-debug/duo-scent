@@ -78,7 +78,7 @@ export function DualGenderBanners() {
             }`}
           >
             <img
-              src="/images/pour-elle.jpg"
+              src="/images/products/pour-elle.jpg"
               alt="Collection Pour Elle – Duo Scent Maroc"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />

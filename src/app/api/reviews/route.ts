@@ -39,8 +39,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ reviews: items });
   } catch (err) {
     console.error("GET /api/reviews error:", err);
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: "Erreur lors du chargement des avis." },
+      { error: `Erreur GET: ${message}` },
       { status: 500 }
     );
   }
@@ -84,8 +85,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ review: created }, { status: 201 });
   } catch (err) {
     console.error("POST /api/reviews error:", err);
+    const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
-      { error: "Impossible d'enregistrer votre avis pour le moment." },
+      { error: `Erreur: ${message}` },
       { status: 500 }
     );
   }

@@ -1,10 +1,25 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reviews } from "@/db/schema";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
+
+async function ensureReviewsTable() {
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS reviews (
+      id SERIAL PRIMARY KEY,
+      product_slug TEXT NOT NULL,
+      author TEXT NOT NULL,
+      city TEXT,
+      rating INTEGER NOT NULL,
+      comment TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT NOW() NOT NULL
+    );
+  `);
+}
 
 export async function GET(req: Request) {
   try {
+    await ensureReviewsTable();
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug")?.trim();
 
@@ -33,6 +48,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    await ensureReviewsTable();
     const body = await req.json();
     const productSlug = String(body.productSlug ?? "").trim();
     const author = String(body.author ?? "").trim();

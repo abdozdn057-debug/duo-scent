@@ -97,7 +97,7 @@ export function ProductCatalog() {
         {/* Heading + collection tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
-            <span className="text-xs uppercase tracking-[0.26em] text-[#9A7836] font-semibold block mb-2">
+            <span className="text-xs uppercase tracking-[0.26em] text-[#7A5C22] font-semibold block mb-2">
               {products.length} parfums authentiques • Prix en MAD (د.م.)
             </span>
             <h2 className="font-serif text-4xl sm:text-5xl font-semibold text-[#0F0F0F] leading-tight">
@@ -132,7 +132,7 @@ export function ProductCatalog() {
                   : "bg-white border-black/10 text-[#0F0F0F] hover:border-[#C5A059]"
               }`}
             >
-              Toutes les marques <span className="opacity-60 tabular-nums">({baseList.length})</span>
+              Toutes les marques <span className="opacity-85 tabular-nums">({baseList.length})</span>
             </button>
             {FEATURED_BRANDS.map((b) => {
               const active = selectedBrand === b.name;
@@ -146,11 +146,11 @@ export function ProductCatalog() {
                     active
                       ? "bg-[#0F0F0F] border-[#C5A059] text-[#D9BD7F] shadow-md"
                       : count === 0
-                      ? "bg-white border-black/5 text-black/35"
+                      ? "bg-white border-black/5 text-black/55"
                       : "bg-white border-black/10 text-[#0F0F0F] hover:border-[#C5A059]"
                   }`}
                 >
-                  {b.name} <span className="opacity-60 tabular-nums">({count})</span>
+                  {b.name} <span className="opacity-85 tabular-nums">({count})</span>
                 </button>
               );
             })}
@@ -176,12 +176,12 @@ export function ProductCatalog() {
             ))}
           </div>
           <div className="flex items-center gap-3 ml-auto">
-            <span className="text-xs text-[#6A6A6A] tabular-nums">
+            <span className="text-xs text-[#555555] tabular-nums">
               <strong className="text-[#0F0F0F]">{filtered.length}</strong>{" "}
               {filtered.length > 1 ? "parfums" : "parfum"}
             </span>
             <div className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-black/15">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#9A7836]" strokeWidth={1.7} />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#7A5C22]" strokeWidth={1.7} />
               <select
                 aria-label="Trier par"
                 value={sortBy}
@@ -215,7 +215,7 @@ export function ProductCatalog() {
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A7836] hover:text-[#0F0F0F] underline cursor-pointer"
+              className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A5C22] hover:text-[#0F0F0F] underline cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Réinitialiser
@@ -232,7 +232,7 @@ export function ProductCatalog() {
             </div>
             {visible < filtered.length && (
               <div className="flex flex-col items-center mt-12 gap-2">
-                <span className="text-xs text-[#6A6A6A] tabular-nums">
+                <span className="text-xs text-[#555555] tabular-nums">
                   {Math.min(visible, filtered.length)} sur {filtered.length} parfums affichés
                 </span>
                 <button
@@ -249,7 +249,7 @@ export function ProductCatalog() {
         ) : (
           <div className="bg-white rounded-2xl border border-black/10 p-12 text-center max-w-lg mx-auto">
             <h3 className="font-serif text-2xl font-semibold text-[#0F0F0F]">Aucun parfum trouvé</h3>
-            <p className="text-sm text-[#6A6A6A] mt-2 mb-6">
+            <p className="text-sm text-[#555555] mt-2 mb-6">
               Essayez une autre marque ou une autre note olfactive.
             </p>
             <button

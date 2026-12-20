@@ -226,7 +226,7 @@ export const HERO_SLIDES: HeroSlide[] = [
       "Fragrances 100% Authentiques • Paiement à la livraison partout au Maroc",
     primaryAction: "collection",
     secondaryAction: "bestsellers",
-    image: px(16239693, 1920, 1080),
+    image: "/images/products/9pm-hero.jpg",
   },
   {
     id: "slide-liquid-brun",

@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   Minus,
   Plus,
+  MessageSquarePlus,
+  Send,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
@@ -80,6 +82,24 @@ const DECANT_IMAGES: Record<string, string> = {
   "irida-extrait": "/images/products/irida-extrait-10ml.jpg",
 };
 
+// هنا فين تقدر تزيد الآراء ديال الكليان اللي وصلوك فـ الواتساب (باستعمال الـ slug ديال البارفان)
+type ClientReview = {
+  author: string;
+  city?: string;
+  rating: number;
+  comment: string;
+  date: string;
+};
+
+const CUSTOM_REVIEWS: Record<string, ClientReview[]> = {
+  // مثال:
+  // "liquid-brun": [
+  //   { author: "Amine", city: "Casablanca", rating: 5, comment: "ثبات خيالي وريحة فانيلا فخمة بزاف!", date: "Déc 2026" },
+  // ],
+};
+
+const WHATSAPP_NUMBER = "212660515724";
+
 type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
 
 function getSeasonLabel(notesTags: string[]): string {
@@ -113,6 +133,12 @@ export function QuickViewModal() {
   // null = Full 100ml bottle selected by default
   const [selectedDecant, setSelectedDecant] = useState<DecantKey>(null);
 
+  // Review form state
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewAuthor, setReviewAuthor] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+
   const [lastSlug, setLastSlug] = useState<string | null>(null);
   const currentSlug = quickViewProduct?.slug ?? null;
   if (currentSlug !== lastSlug) {
@@ -120,6 +146,10 @@ export function QuickViewModal() {
     setActiveImageIdx(0);
     setQty(1);
     setSelectedDecant(null);
+    setShowReviewForm(false);
+    setReviewAuthor("");
+    setReviewRating(5);
+    setReviewComment("");
   }
 
   if (!quickViewProduct) return null;
@@ -130,6 +160,7 @@ export function QuickViewModal() {
   const seasonLabel = getSeasonLabel(p.notesTags);
   const genderLabel = p.gender === "Unisex" ? "MIXTE" : p.gender.toUpperCase();
   const mainFamily = p.notesTags[0]?.toUpperCase() ?? "PARFUM";
+  const productReviews = CUSTOM_REVIEWS[p.slug] ?? [];
 
   const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
   const isDecant = Boolean(activeDecant);
@@ -156,6 +187,19 @@ export function QuickViewModal() {
         volumeMl: activeDecant.volumeMl,
       }
     : p;
+
+  const handleSendReviewWhatsApp = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewAuthor.trim() || !reviewComment.trim()) return;
+    const stars = "⭐".repeat(reviewRating);
+    const text = `Bonjour Duo Scent, je souhaite laisser mon avis :\n\n• Parfum : ${p.name}\n• Note : ${stars} (${reviewRating}/5)\n• Nom : ${reviewAuthor.trim()}\n• Avis : ${reviewComment.trim()}`;
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+    setReviewAuthor("");
+    setReviewComment("");
+    setReviewRating(5);
+    setShowReviewForm(false);
+  };
 
   return (
     <div
@@ -243,7 +287,7 @@ export function QuickViewModal() {
           <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pr-12">
-                <span className="text-xs uppercase tracking-[0.22em] font-bold text-[#9F7D3A]">
+                <span className="text-xs uppercase tracking-[0.22em] font-bold text-[#7A5C22]">
                   {p.brand}
                 </span>
                 <div className="inline-flex items-center gap-1 text-xs">
@@ -253,7 +297,7 @@ export function QuickViewModal() {
                     strokeWidth={1.5}
                   />
                   <strong className="text-[#0F0F0F]">{p.rating}</strong>
-                  <span className="text-[#6E6962]">({p.reviewCount} avis)</span>
+                  <span className="text-[#55524D]">({p.reviewCount} avis)</span>
                 </div>
               </div>
 
@@ -265,11 +309,11 @@ export function QuickViewModal() {
                 <span className="text-3xl font-bold text-[#0F0F0F]">
                   {displayPrice} MAD
                 </span>
-                <span className="text-sm font-semibold text-[#7A5E26]">
+                <span className="text-sm font-semibold text-[#7A5C22]">
                   (د.م.)
                 </span>
                 {hasDiscount && (
-                  <span className="text-base text-[#8C867E] line-through">
+                  <span className="text-base text-[#666666] line-through">
                     {p.originalPriceMad} MAD
                   </span>
                 )}
@@ -280,7 +324,7 @@ export function QuickViewModal() {
                 <span className="px-3 py-1.5 border border-[#0F0F0F]/40 bg-white text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F0F0F]">
                   {genderLabel}
                 </span>
-                <span className="px-3 py-1.5 border border-[#C5A059] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A5E26]">
+                <span className="px-3 py-1.5 border border-[#C5A059] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A5C22]">
                   {seasonLabel}
                 </span>
                 <span className="px-3 py-1.5 border border-[#0F0F0F]/40 bg-white text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F0F0F]">
@@ -291,14 +335,14 @@ export function QuickViewModal() {
               {/* Décants Only (10ml / 20ml / 30ml) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5E26]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5C22]">
                     Ou essayer en Décant :
                   </p>
                   {isDecant && (
                     <button
                       type="button"
                       onClick={() => setSelectedDecant(null)}
-                      className="text-[10px] underline text-[#7A5E26] hover:text-[#0F0F0F] cursor-pointer"
+                      className="text-[10px] underline text-[#7A5C22] hover:text-[#0F0F0F] cursor-pointer"
                     >
                       Revenir au flacon {p.volumeMl}ml
                     </button>
@@ -325,7 +369,7 @@ export function QuickViewModal() {
                         </div>
                         <div
                           className={`text-[11px] mt-0.5 tabular-nums font-semibold ${
-                            active ? "text-[#D9BD7F]" : "text-[#7A5E26]"
+                            active ? "text-[#D9BD7F]" : "text-[#7A5C22]"
                           }`}
                         >
                           {opt.price} MAD
@@ -374,7 +418,7 @@ export function QuickViewModal() {
                   <button
                     type="button"
                     onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                    className="p-3 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
+                    className="p-3 text-[#0F0F0F] hover:text-[#7A5C22] cursor-pointer"
                     aria-label="Diminuer la quantité"
                   >
                     <Minus className="w-4 h-4" />
@@ -385,7 +429,7 @@ export function QuickViewModal() {
                   <button
                     type="button"
                     onClick={() => setQty((prev) => Math.min(10, prev + 1))}
-                    className="p-3 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
+                    className="p-3 text-[#0F0F0F] hover:text-[#7A5C22] cursor-pointer"
                     aria-label="Augmenter la quantité"
                   >
                     <Plus className="w-4 h-4" />
@@ -449,6 +493,143 @@ export function QuickViewModal() {
               </a>
             </div>
           </div>
+        </div>
+
+        {/* Avis Clients Section (WhatsApp Feedback) */}
+        <div className="border-t border-[#0F0F0F]/10 bg-white px-6 sm:px-8 py-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F0F0F]">
+                Avis clients
+              </h3>
+              <p className="text-xs text-[#55524D] mt-0.5">
+                Partagez votre expérience avec {p.name} (tenue, sillage, ressemblance).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowReviewForm((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F0F0F] hover:bg-[#C5A059] text-[#D9BD7F] hover:text-[#0F0F0F] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              <MessageSquarePlus className="w-3.5 h-3.5" />
+              {showReviewForm ? "Fermer" : "Laisser un avis"}
+            </button>
+          </div>
+
+          {showReviewForm && (
+            <form
+              onSubmit={handleSendReviewWhatsApp}
+              className="mb-5 p-4 rounded-xl bg-[#F8F8F8] border border-[#C5A059]/40 space-y-3"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2B2926]">
+                  Votre note :
+                </span>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewRating(star)}
+                      aria-label={`${star} étoiles`}
+                      className="p-0.5 cursor-pointer"
+                    >
+                      <Star
+                        className="w-5 h-5 transition-colors"
+                        fill={star <= reviewRating ? "#C5A059" : "none"}
+                        stroke={star <= reviewRating ? "#C5A059" : "#999999"}
+                        strokeWidth={1.8}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs font-semibold text-[#7A5C22] ml-1">
+                  {reviewRating}/5
+                </span>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="review-author"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-[#2B2926] mb-1"
+                >
+                  Votre nom *
+                </label>
+                <input
+                  id="review-author"
+                  type="text"
+                  required
+                  value={reviewAuthor}
+                  onChange={(e) => setReviewAuthor(e.target.value)}
+                  placeholder="Ex : Youssef / Salma"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0F0F0F]/15 focus:border-[#C5A059] outline-none text-sm"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="review-comment"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-[#2B2926] mb-1"
+                >
+                  Votre commentaire *
+                </label>
+                <textarea
+                  id="review-comment"
+                  required
+                  rows={2}
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Qu'avez-vous pensé de la tenue et de l'odeur ?"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0F0F0F]/15 focus:border-[#C5A059] outline-none text-sm resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-[#0B562D] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Envoyer mon avis sur WhatsApp
+              </button>
+            </form>
+          )}
+
+          {productReviews.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {productReviews.map((rev, idx) => (
+                <div
+                  key={`${rev.author}-${idx}`}
+                  className="p-4 rounded-xl bg-[#FAF8F5] border border-[#C5A059]/25"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <strong className="text-xs font-bold text-[#0F0F0F]">
+                      {rev.author}
+                      {rev.city ? ` • ${rev.city}` : ""}
+                    </strong>
+                    <span className="text-[10px] text-[#55524D]">{rev.date}</span>
+                  </div>
+                  <div className="flex items-center gap-0.5 mb-2">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className="w-3.5 h-3.5"
+                        fill={s <= rev.rating ? "#C5A059" : "none"}
+                        stroke={s <= rev.rating ? "#C5A059" : "#999999"}
+                        strokeWidth={1.6}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#2B2926] leading-relaxed">
+                    {rev.comment}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#55524D] italic">
+              Soyez le premier à partager votre avis sur {p.name} !
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -14,9 +14,9 @@ interface ProductImageProps {
 }
 
 /**
- * Product photo with a graceful fallback. If the file is missing or fails to load,
- * a dark/gold "DUO SCENT" card fills the same box, so no broken-image icon appears.
- * The failure is keyed to `src`, so a new path gets a fresh attempt automatically.
+- Product photo with a graceful fallback. If the file is missing or fails to load,
+- a dark/gold "DUO SCENT" card fills the same box, so no broken-image icon appears.
+- The failure is keyed to `src`, so a new path gets a fresh attempt automatically.
  */
 export function ProductImage({
   src,
@@ -51,6 +51,7 @@ export function ProductImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
       className={className}
       onError={() => setFailedSrc(src)}
     />

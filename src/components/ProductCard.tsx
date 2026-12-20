@@ -121,20 +121,20 @@ export function ProductCard({ product }: { product: Product }) {
               onClick={() =>
                 applyCatalogFilter({ brand: product.brand, scrollToGrid: false })
               }
-              className="uppercase tracking-[0.18em] font-semibold text-[#9A7836] hover:text-[#0F0F0F] transition-colors cursor-pointer truncate"
+              className="uppercase tracking-[0.18em] font-semibold text-[#7A5C22] hover:text-[#0F0F0F] transition-colors cursor-pointer truncate"
             >
               {product.brand}
             </button>
             <div className="flex items-center gap-1 shrink-0">
               <Star className="w-3.5 h-3.5 text-[#C5A059]" fill="#C5A059" strokeWidth={1.5} />
               <span className="font-semibold text-[#0F0F0F] tabular-nums">{product.rating}</span>
-              <span className="text-[10px] text-black/45 tabular-nums">({product.reviewCount})</span>
+              <span className="text-[10px] text-black/65 tabular-nums">({product.reviewCount})</span>
             </div>
           </div>
 
           <h3
             onClick={() => setQuickViewProduct(product)}
-            className="font-sans text-[15px] sm:text-base font-bold text-[#0F0F0F] group-hover:text-[#9A7836] leading-snug transition-colors cursor-pointer line-clamp-2 min-h-[2.6em]"
+            className="font-sans text-[15px] sm:text-base font-bold text-[#0F0F0F] group-hover:text-[#7A5C22] leading-snug transition-colors cursor-pointer line-clamp-2 min-h-[2.6em]"
           >
             {product.name}
           </h3>
@@ -162,7 +162,7 @@ export function ProductCard({ product }: { product: Product }) {
                 key={note}
                 type="button"
                 onClick={() => applyCatalogFilter({ note, scrollToGrid: false })}
-                className="text-[10px] px-2 py-0.5 rounded bg-[#F6F0E4] hover:bg-[#C5A059]/25 text-[#7A5E26] font-medium transition-colors cursor-pointer"
+                className="text-[10px] px-2 py-0.5 rounded bg-[#F6F0E4] hover:bg-[#C5A059]/25 text-[#7A5C22] font-medium transition-colors cursor-pointer"
               >
                 {note}
               </button>
@@ -177,12 +177,12 @@ export function ProductCard({ product }: { product: Product }) {
                 {product.priceMad} MAD
               </span>
               {hasDiscount && (
-                <span className="text-xs text-[#8C8C8C] line-through">
+                <span className="text-xs text-[#666666] line-through">
                   {product.originalPriceMad} MAD
                 </span>
               )}
             </div>
-            <span className="text-[11px] font-medium text-[#7A5E26]">د.م.</span>
+            <span className="text-[11px] font-medium text-[#7A5C22]">د.م.</span>
           </div>
 
           <div className="space-y-2">
@@ -198,7 +198,7 @@ export function ProductCard({ product }: { product: Product }) {
               href={buildProductWhatsAppUrl(product.name, product.priceMad)}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366] border border-[#25D366]/40 text-[#128C4B] hover:text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all duration-300"
+              className="w-full py-2.5 px-3 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366] border border-[#25D366]/40 text-[#0E6B38] hover:text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] flex items-center justify-center gap-2 transition-all duration-300"
             >
               <WhatsAppIcon className="w-4 h-4" />
               Commander sur WhatsApp

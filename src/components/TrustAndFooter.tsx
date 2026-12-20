@@ -19,7 +19,6 @@ import {
   FEATURED_BRANDS,
   WHATSAPP_INFO_URL,
   WHATSAPP_DISPLAY,
-  WHATSAPP_INTERNATIONAL_DISPLAY,
   BRAND_TAGLINE,
 } from "@/lib/catalog-data";
 import { WhatsAppIcon, InstagramIcon, FacebookIcon, TikTokIcon } from "./icons";
@@ -136,7 +135,7 @@ export function TrustAndFooter() {
             {/* Left Concierge Details */}
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <span className="text-xs uppercase tracking-[0.25em] text-[#9F7D3A] font-semibold block mb-2">
+                <span className="text-xs uppercase tracking-[0.25em] text-[#7A5C22] font-semibold block mb-2">
                   Conciergerie Duo Scent Maroc
                 </span>
                 <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F0F0F] leading-tight">
@@ -642,23 +641,6 @@ export function TrustAndFooter() {
           </div>
         </div>
       </footer>
-
-      {/* Floating WhatsApp Quick-Order Pill */}
-      <a
-        href={WHATSAPP_INFO_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Contacter Duo Scent sur WhatsApp (${WHATSAPP_INTERNATIONAL_DISPLAY})`}
-        className="fixed bottom-5 right-5 z-40 group flex items-center gap-2.5"
-      >
-        <span className="hidden sm:block opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-300 px-3.5 py-2 rounded-full bg-[#0F0F0F] text-white text-xs font-semibold border border-[#C5A059]/40 shadow-lg whitespace-nowrap">
-          Besoin d’aide ? {WHATSAPP_DISPLAY}
-        </span>
-        <span className="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] text-white shadow-[0_14px_35px_rgba(37,211,102,0.5)] group-hover:scale-105 transition-transform">
-          <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30" />
-          <WhatsAppIcon className="relative w-7 h-7 sm:w-8 sm:h-8" />
-        </span>
-      </a>
 
       {/* Luxury Micro-Toast Notification */}
       {toast && (

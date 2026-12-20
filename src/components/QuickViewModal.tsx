@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ProductImage } from "./ProductImage";
 import {
   X,
@@ -13,6 +13,7 @@ import {
   Plus,
   MessageSquarePlus,
   Send,
+  Loader2,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
@@ -82,23 +83,15 @@ const DECANT_IMAGES: Record<string, string> = {
   "irida-extrait": "/images/products/irida-extrait-10ml.jpg",
 };
 
-// هنا فين تقدر تزيد الآراء ديال الكليان اللي وصلوك فـ الواتساب (باستعمال الـ slug ديال البارفان)
 type ClientReview = {
+  id: number;
+  productSlug: string;
   author: string;
-  city?: string;
+  city?: string | null;
   rating: number;
   comment: string;
-  date: string;
+  createdAt: string;
 };
-
-const CUSTOM_REVIEWS: Record<string, ClientReview[]> = {
-  // مثال:
-  // "liquid-brun": [
-  //   { author: "Amine", city: "Casablanca", rating: 5, comment: "ثبات خيالي وريحة فانيلا فخمة بزاف!", date: "Déc 2026" },
-  // ],
-};
-
-const WHATSAPP_NUMBER = "212660515724";
 
 type DecantKey = (typeof DECANT_OPTIONS)[number]["key"] | null;
 
@@ -118,6 +111,17 @@ function getSeasonLabel(notesTags: string[]): string {
   return "ÉTÉ / HIVER";
 }
 
+function formatReviewDate(dateStr: string): string {
+  try {
+    return new Date(dateStr).toLocaleDateString("fr-FR", {
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
 export function QuickViewModal() {
   const {
     quickViewProduct,
@@ -133,11 +137,19 @@ export function QuickViewModal() {
   // null = Full 100ml bottle selected by default
   const [selectedDecant, setSelectedDecant] = useState<DecantKey>(null);
 
-  // Review form state
+  // Database Reviews state
+  const [reviewsList, setReviewsList] = useState<ClientReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewAuthor, setReviewAuthor] = useState("");
+  const [reviewCity, setReviewCity] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewStatus, setReviewStatus] = useState<{
+    ok: boolean;
+    msg: string;
+  } | null>(null);
 
   const [lastSlug, setLastSlug] = useState<string | null>(null);
   const currentSlug = quickViewProduct?.slug ?? null;
@@ -148,9 +160,34 @@ export function QuickViewModal() {
     setSelectedDecant(null);
     setShowReviewForm(false);
     setReviewAuthor("");
+    setReviewCity("");
     setReviewRating(5);
     setReviewComment("");
+    setReviewStatus(null);
+    setReviewsList([]);
   }
+
+  useEffect(() => {
+    if (!currentSlug) return;
+    let cancelled = false;
+    setReviewsLoading(true);
+    fetch(`/api/reviews?slug=${encodeURIComponent(currentSlug)}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data.reviews)) {
+          setReviewsList(data.reviews);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setReviewsList([]);
+      })
+      .finally(() => {
+        if (!cancelled) setReviewsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentSlug]);
 
   if (!quickViewProduct) return null;
 
@@ -160,7 +197,6 @@ export function QuickViewModal() {
   const seasonLabel = getSeasonLabel(p.notesTags);
   const genderLabel = p.gender === "Unisex" ? "MIXTE" : p.gender.toUpperCase();
   const mainFamily = p.notesTags[0]?.toUpperCase() ?? "PARFUM";
-  const productReviews = CUSTOM_REVIEWS[p.slug] ?? [];
 
   const activeDecant = DECANT_OPTIONS.find((opt) => opt.key === selectedDecant);
   const isDecant = Boolean(activeDecant);
@@ -188,17 +224,49 @@ export function QuickViewModal() {
       }
     : p;
 
-  const handleSendReviewWhatsApp = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewAuthor.trim() || !reviewComment.trim()) return;
-    const stars = "⭐".repeat(reviewRating);
-    const text = `Bonjour Duo Scent, je souhaite laisser mon avis :\n\n• Parfum : ${p.name}\n• Note : ${stars} (${reviewRating}/5)\n• Nom : ${reviewAuthor.trim()}\n• Avis : ${reviewComment.trim()}`;
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-    setReviewAuthor("");
-    setReviewComment("");
-    setReviewRating(5);
-    setShowReviewForm(false);
+    setReviewSubmitting(true);
+    setReviewStatus(null);
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productSlug: p.slug,
+          author: reviewAuthor.trim(),
+          city: reviewCity.trim() || null,
+          rating: reviewRating,
+          comment: reviewComment.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewStatus({
+          ok: false,
+          msg: data.error || "Impossible d'envoyer votre avis.",
+        });
+      } else {
+        setReviewsList((prev) => [data.review, ...prev]);
+        setReviewAuthor("");
+        setReviewCity("");
+        setReviewRating(5);
+        setReviewComment("");
+        setShowReviewForm(false);
+        setReviewStatus({
+          ok: true,
+          msg: "Merci ! Votre avis a été publié avec succès.",
+        });
+      }
+    } catch {
+      setReviewStatus({
+        ok: false,
+        msg: "Erreur réseau. Veuillez réessayer.",
+      });
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
 
   return (
@@ -297,7 +365,9 @@ export function QuickViewModal() {
                     strokeWidth={1.5}
                   />
                   <strong className="text-[#0F0F0F]">{p.rating}</strong>
-                  <span className="text-[#55524D]">({p.reviewCount} avis)</span>
+                  <span className="text-[#55524D]">
+                    ({p.reviewCount + reviewsList.length} avis)
+                  </span>
                 </div>
               </div>
 
@@ -495,20 +565,23 @@ export function QuickViewModal() {
           </div>
         </div>
 
-        {/* Avis Clients Section (WhatsApp Feedback) */}
+        {/* Avis Clients Section (Database Direct Publish) */}
         <div className="border-t border-[#0F0F0F]/10 bg-white px-6 sm:px-8 py-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F0F0F]">
-                Avis clients
+                Avis clients ({reviewsList.length})
               </h3>
               <p className="text-xs text-[#55524D] mt-0.5">
-                Partagez votre expérience avec {p.name} (tenue, sillage, ressemblance).
+                Partagez votre expérience avec {p.name} — votre avis apparaît directement sur le site.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setShowReviewForm((prev) => !prev)}
+              onClick={() => {
+                setShowReviewForm((prev) => !prev);
+                setReviewStatus(null);
+              }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F0F0F] hover:bg-[#C5A059] text-[#D9BD7F] hover:text-[#0F0F0F] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
@@ -516,9 +589,21 @@ export function QuickViewModal() {
             </button>
           </div>
 
+          {reviewStatus && (
+            <div
+              className={`mb-4 p-3 rounded-xl text-xs font-medium border ${
+                reviewStatus.ok
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                  : "bg-red-50 border-red-200 text-red-700"
+              }`}
+            >
+              {reviewStatus.msg}
+            </div>
+          )}
+
           {showReviewForm && (
             <form
-              onSubmit={handleSendReviewWhatsApp}
+              onSubmit={handleSubmitReview}
               className="mb-5 p-4 rounded-xl bg-[#F8F8F8] border border-[#C5A059]/40 space-y-3"
             >
               <div className="flex flex-wrap items-center gap-2">
@@ -548,22 +633,40 @@ export function QuickViewModal() {
                 </span>
               </div>
 
-              <div>
-                <label
-                  htmlFor="review-author"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-[#2B2926] mb-1"
-                >
-                  Votre nom *
-                </label>
-                <input
-                  id="review-author"
-                  type="text"
-                  required
-                  value={reviewAuthor}
-                  onChange={(e) => setReviewAuthor(e.target.value)}
-                  placeholder="Ex : Youssef / Salma"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0F0F0F]/15 focus:border-[#C5A059] outline-none text-sm"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="review-author"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#2B2926] mb-1"
+                  >
+                    Votre nom *
+                  </label>
+                  <input
+                    id="review-author"
+                    type="text"
+                    required
+                    value={reviewAuthor}
+                    onChange={(e) => setReviewAuthor(e.target.value)}
+                    placeholder="Ex : Youssef / Salma"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0F0F0F]/15 focus:border-[#C5A059] outline-none text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="review-city"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#2B2926] mb-1"
+                  >
+                    Ville (optionnel)
+                  </label>
+                  <input
+                    id="review-city"
+                    type="text"
+                    value={reviewCity}
+                    onChange={(e) => setReviewCity(e.target.value)}
+                    placeholder="Ex : Casablanca"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#0F0F0F]/15 focus:border-[#C5A059] outline-none text-sm"
+                  />
+                </div>
               </div>
 
               <div>
@@ -586,19 +689,29 @@ export function QuickViewModal() {
 
               <button
                 type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0E6B38] hover:bg-[#0B562D] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                disabled={reviewSubmitting}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F0F0F] hover:bg-[#C5A059] text-[#D9BD7F] hover:text-[#0F0F0F] text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60"
               >
-                <Send className="w-3.5 h-3.5" />
-                Envoyer mon avis sur WhatsApp
+                {reviewSubmitting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Send className="w-3.5 h-3.5" />
+                )}
+                {reviewSubmitting ? "Publication..." : "Publier mon avis"}
               </button>
             </form>
           )}
 
-          {productReviews.length > 0 ? (
+          {reviewsLoading ? (
+            <div className="flex items-center gap-2 text-xs text-[#55524D] py-2">
+              <Loader2 className="w-4 h-4 animate-spin text-[#C5A059]" />
+              Chargement des avis...
+            </div>
+          ) : reviewsList.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {productReviews.map((rev, idx) => (
+              {reviewsList.map((rev) => (
                 <div
-                  key={`${rev.author}-${idx}`}
+                  key={rev.id}
                   className="p-4 rounded-xl bg-[#FAF8F5] border border-[#C5A059]/25"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -606,7 +719,9 @@ export function QuickViewModal() {
                       {rev.author}
                       {rev.city ? ` • ${rev.city}` : ""}
                     </strong>
-                    <span className="text-[10px] text-[#55524D]">{rev.date}</span>
+                    <span className="text-[10px] text-[#55524D]">
+                      {formatReviewDate(rev.createdAt)}
+                    </span>
                   </div>
                   <div className="flex items-center gap-0.5 mb-2">
                     {[1, 2, 3, 4, 5].map((s) => (

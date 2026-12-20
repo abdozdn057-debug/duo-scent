@@ -1,25 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reviews } from "@/db/schema";
-import { desc, eq, sql } from "drizzle-orm";
-
-async function ensureReviewsTable() {
-  await db.execute(sql`
-    CREATE TABLE IF NOT EXISTS reviews (
-      id SERIAL PRIMARY KEY,
-      product_slug TEXT NOT NULL,
-      author TEXT NOT NULL,
-      city TEXT,
-      rating INTEGER NOT NULL,
-      comment TEXT NOT NULL,
-      created_at TIMESTAMP DEFAULT NOW() NOT NULL
-    );
-  `);
-}
+import { desc, eq } from "drizzle-orm";
 
 export async function GET(req: Request) {
   try {
-    await ensureReviewsTable();
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug")?.trim();
 
@@ -37,11 +22,11 @@ export async function GET(req: Request) {
       .orderBy(desc(reviews.createdAt));
 
     return NextResponse.json({ reviews: items });
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("GET /api/reviews error:", err);
-    const message = err instanceof Error ? err.message : String(err);
+    const e = err as { message?: string; cause?: { message?: string } };
     return NextResponse.json(
-      { error: `Erreur GET: ${message}` },
+      { error: `Erreur GET: ${e?.cause?.message || e?.message || String(err)}` },
       { status: 500 }
     );
   }
@@ -49,7 +34,6 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    await ensureReviewsTable();
     const body = await req.json();
     const productSlug = String(body.productSlug ?? "").trim();
     const author = String(body.author ?? "").trim();
@@ -83,11 +67,11 @@ export async function POST(req: Request) {
       .returning();
 
     return NextResponse.json({ review: created }, { status: 201 });
-  } catch (err) {
+  } catch (err: unknown) {
     console.error("POST /api/reviews error:", err);
-    const message = err instanceof Error ? err.message : String(err);
+    const e = err as { message?: string; cause?: { message?: string } };
     return NextResponse.json(
-      { error: `Erreur: ${message}` },
+      { error: `Erreur: ${e?.cause?.message || e?.message || String(err)}` },
       { status: 500 }
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -63,6 +63,7 @@ export function HeroCarousel() {
   const [paused, setPaused] = useState(false);
   const [selectedSize, setSelectedSize] = useState<"100ml" | "10ml">("100ml");
   const [qty, setQty] = useState(1);
+  const addButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const nextSlide = useCallback(
     () => setCurrent((p) => (p + 1) % HERO_SLIDES.length),
@@ -98,9 +99,90 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
+  // أنيماسيون طيران العطر نيشان للباني
+  const triggerFlyToCart = (imageSrc: string) => {
+    const startEl = addButtonRef.current;
+    if (!startEl) return;
+
+    const startRect = startEl.getBoundingClientRect();
+    const cartEl =
+      document.getElementById("cart-icon") ||
+      document.querySelector('[aria-label*="panier" i]') ||
+      document.querySelector('[aria-label*="cart" i]');
+
+    const endRect = cartEl
+      ? cartEl.getBoundingClientRect()
+      : {
+          left: window.innerWidth - 60,
+          top: 28,
+          width: 32,
+          height: 32,
+        };
+
+    const flyer = document.createElement("img");
+    flyer.src = imageSrc;
+    flyer.alt = "";
+    const size = 68;
+    const startX = startRect.left + startRect.width / 2 - size / 2;
+    const startY = startRect.top + startRect.height / 2 - size / 2;
+    const endX = endRect.left + endRect.width / 2 - 14;
+    const endY = endRect.top + endRect.height / 2 - 14;
+
+    Object.assign(flyer.style, {
+      position: "fixed",
+      left: `${startX}px`,
+      top: `${startY}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+      objectFit: "cover",
+      borderRadius: "9999px",
+      border: "2px solid #D9BD7F",
+      boxShadow: "0 12px 30px rgba(0,0,0,0.55), 0 0 20px rgba(217,189,127,0.6)",
+      zIndex: "9999",
+      pointerEvents: "none",
+      transition: "all 0.85s cubic-bezier(0.22, 1, 0.36, 1)",
+      transform: "scale(1) rotate(0deg)",
+      opacity: "1",
+    });
+
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        Object.assign(flyer.style, {
+          left: `${endX}px`,
+          top: `${endY}px`,
+          width: "28px",
+          height: "28px",
+          transform: "scale(0.5) rotate(18deg)",
+          opacity: "0.2",
+        });
+      });
+    });
+
+    setTimeout(() => {
+      flyer.remove();
+      if (cartEl) {
+        cartEl.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.28)" },
+            { transform: "scale(0.95)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 380, easing: "ease-out" }
+        );
+      }
+    }, 860);
+  };
+
   const handleAdd = () => {
     if (activeProduct) {
-      addToCart(activeProduct, qty, true);
+      triggerFlyToCart(slide.image);
+      // نزيدو للمنتوج بعد لحظة صغيرة باش تبان الحركة قبل ما يتحل الباني
+      setTimeout(() => {
+        addToCart(activeProduct, qty, false);
+      }, 450);
     } else {
       document
         .getElementById("catalogue")
@@ -255,9 +337,10 @@ export function HeroCarousel() {
               </div>
 
               <button
+                ref={addButtonRef}
                 type="button"
                 onClick={handleAdd}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 active:scale-95 transition-all shadow-lg cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>{totalPrice} MAD</span>

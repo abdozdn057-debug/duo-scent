@@ -22,6 +22,7 @@ const SLIDE_THEMES: Record<
     bigWord: string;
     notes: string[];
     decantPrice: number;
+    bottlePng: string;
   }
 > = {
   "slide-urban-man": {
@@ -29,24 +30,28 @@ const SLIDE_THEMES: Record<
     bigWord: "URBAN MAN",
     notes: ["Bergamote", "Lavande", "Ambroxan"],
     decantPrice: 55,
+    bottlePng: "/images/products/urban-man-bottle.png",
   },
   "slide-musamam-black": {
     bgFallback: "bg-[#0D0E10]",
     bigWord: "MUSAMAM",
     notes: ["Lavande", "Fève Tonka", "Cèdre"],
     decantPrice: 65,
+    bottlePng: "/images/products/musamam-black-bottle.png",
   },
   "slide-prohibit-rouge": {
     bgFallback: "bg-[#160508]",
     bigWord: "PROHIBIT",
     notes: ["Tubéreuse", "Fleur d'oranger", "Patchouli"],
     decantPrice: 45,
+    bottlePng: "/images/products/prohibit-rouge-bottle.png",
   },
   "slide-proud-of-you": {
     bgFallback: "bg-[#190D06]",
     bigWord: "PROUD",
     notes: ["Châtaigne", "Vanille", "Ambre"],
     decantPrice: 45,
+    bottlePng: "/images/products/proud-of-you-bottle.png",
   },
 };
 
@@ -55,6 +60,7 @@ const DEFAULT_THEME = {
   bigWord: "DUO SCENT",
   notes: ["Boisé", "Ambré", "Intense"],
   decantPrice: 55,
+  bottlePng: "",
 };
 
 export function HeroCarousel() {
@@ -99,8 +105,8 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
-  // أنيماسيون: المنتوج كيتّـهز من الوسط وكيمشي فـ قوس نيشان للباني
-  const triggerFlyToCart = (imageSrc: string) => {
+  // أنيماسيون العرض البطيء: القرعة بوحدها (PNG) كتهز كبيرة وتمشي نيشان للباني
+  const triggerFlyToCart = (bottleSrc: string, fallbackSrc: string) => {
     const startEl = heroImageRef.current;
     if (!startEl) return;
 
@@ -119,91 +125,94 @@ export function HeroCarousel() {
           height: 32,
         };
 
-    const cardWidth = 170;
-    const cardHeight = 200;
+    const bottleWidth = 210;
+    const bottleHeight = 280;
 
-    const startX = startRect.left + startRect.width / 2 - cardWidth / 2;
-    const startY = startRect.top + startRect.height / 2 - cardHeight / 2;
-    const endX = endRect.left + endRect.width / 2 - cardWidth / 2;
-    const endY = endRect.top + endRect.height / 2 - cardHeight / 2;
+    const startX = startRect.left + startRect.width / 2 - bottleWidth / 2;
+    const startY = startRect.top + startRect.height / 2 - bottleHeight / 2;
+    const endX = endRect.left + endRect.width / 2 - bottleWidth / 2;
+    const endY = endRect.top + endRect.height / 2 - bottleHeight / 2;
 
     const deltaX = endX - startX;
     const deltaY = endY - startY;
 
-    const flyer = document.createElement("div");
-    Object.assign(flyer.style, {
+    const img = document.createElement("img");
+    img.src = bottleSrc || fallbackSrc;
+    img.alt = "";
+    img.onerror = () => {
+      if (img.src !== fallbackSrc) {
+        img.src = fallbackSrc;
+      }
+    };
+
+    Object.assign(img.style, {
       position: "fixed",
       left: `${startX}px`,
       top: `${startY}px`,
-      width: `${cardWidth}px`,
-      height: `${cardHeight}px`,
-      borderRadius: "20px",
-      overflow: "hidden",
-      boxShadow:
-        "0 28px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(217,189,127,0.7)",
+      width: `${bottleWidth}px`,
+      height: `${bottleHeight}px`,
+      objectFit: "contain",
+      objectPosition: "center",
+      background: "transparent",
+      border: "none",
+      filter: "drop-shadow(0 28px 36px rgba(0, 0, 0, 0.72))",
       zIndex: "9999",
       pointerEvents: "none",
       transformOrigin: "center center",
       willChange: "transform, opacity",
     });
 
-    const img = document.createElement("img");
-    img.src = imageSrc;
-    img.alt = "";
-    Object.assign(img.style, {
-      width: "100%",
-      height: "100%",
-      objectFit: "cover",
-      objectPosition: "center",
-      display: "block",
-    });
+    document.body.appendChild(img);
 
-    flyer.appendChild(img);
-    document.body.appendChild(flyer);
-
-    const animation = flyer.animate(
+    const animation = img.animate(
       [
         {
-          transform: "translate3d(0px, 0px, 0) scale(1) rotate(0deg)",
-          opacity: 1,
+          transform: "translate3d(0px, 0px, 0) scale(0.95) rotate(0deg)",
+          opacity: 0.98,
           offset: 0,
         },
         {
-          // هزّة خفيفة الفوق بحال إلا المنتوج تهز من الشاشة
-          transform: `translate3d(${deltaX * 0.08}px, -42px, 0) scale(1.16) rotate(-3deg)`,
+          // هزّة بطيئة وكبيرة الفوق
+          transform: `translate3d(0px, -48px, 0) scale(1.22) rotate(-2deg)`,
           opacity: 1,
-          offset: 0.24,
+          offset: 0.3,
         },
         {
-          // قوس ناعم فـ اتجاه الباني
-          transform: `translate3d(${deltaX * 0.58}px, ${deltaY * 0.42 - 75}px, 0) scale(0.68) rotate(5deg)`,
-          opacity: 0.92,
-          offset: 0.65,
+          // وقفة ناعمة فـ الهوا (Slow Motion)
+          transform: `translate3d(${deltaX * 0.25}px, ${deltaY * 0.22 - 70}px, 0) scale(1.05) rotate(2deg)`,
+          opacity: 1,
+          offset: 0.52,
         },
         {
-          transform: `translate3d(${deltaX}px, ${deltaY}px, 0) scale(0.16) rotate(10deg)`,
-          opacity: 0.15,
+          // انزلاق بطيء نيشان للباني
+          transform: `translate3d(${deltaX * 0.75}px, ${deltaY * 0.72 - 35}px, 0) scale(0.55) rotate(6deg)`,
+          opacity: 0.9,
+          offset: 0.82,
+        },
+        {
+          transform: `translate3d(${deltaX}px, ${deltaY}px, 0) scale(0.14) rotate(8deg)`,
+          opacity: 0.1,
           offset: 1,
         },
       ],
       {
-        duration: 950,
+        duration: 1850,
         easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         fill: "forwards",
       }
     );
 
     animation.onfinish = () => {
-      flyer.remove();
+      img.remove();
       if (cartEl) {
         cartEl.animate(
           [
             { transform: "scale(1)" },
-            { transform: "scale(1.26)" },
-            { transform: "scale(0.95)" },
+            { transform: "scale(1.3)" },
+            { transform: "scale(0.94)" },
             { transform: "scale(1)" },
           ],
-          { duration: 380, easing: "ease-out" }
+          { duration: 420, easing: "ease-out" }
         );
       }
     };
@@ -211,10 +220,10 @@ export function HeroCarousel() {
 
   const handleAdd = () => {
     if (activeProduct) {
-      triggerFlyToCart(slide.image);
+      triggerFlyToCart(theme.bottlePng, slide.image);
       setTimeout(() => {
         addToCart(activeProduct, qty, false);
-      }, 650);
+      }, 1500);
     } else {
       document
         .getElementById("catalogue")

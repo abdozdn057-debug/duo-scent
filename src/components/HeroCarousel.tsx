@@ -233,10 +233,22 @@ export function HeroCarousel() {
 
   return (
     <section
-      className={`relative w-full lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-3 sm:py-6 lg:py-12 transition-colors duration-700`}
+      className={`relative w-full lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between pt-0 pb-4 sm:pb-6 lg:py-12 transition-colors duration-700`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
+      {/* نسخة التيليفون: خارج أي padding باش تشد العرض كامل 100% من الحافة للحافة */}
+      <div className="lg:hidden relative w-full aspect-[16/9] overflow-hidden">
+        <img
+          ref={mobileImageRef}
+          key={`bg-mobile-${slide.id}`}
+          src={slide.image}
+          alt={activeProduct?.name ?? slide.headline}
+          onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+          className="w-full h-full object-cover object-center block cursor-pointer"
+        />
+      </div>
+
       {/* نسخة البيسي: الصورة كاملة كخلفية بدون قص أو زوم */}
       <img
         ref={desktopImageRef}
@@ -252,21 +264,9 @@ export function HeroCarousel() {
       <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
 
       {/* المحتوى الرئيسي */}
-      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-10 my-auto">
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-10 pt-3 lg:pt-0 my-auto">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-2.5 sm:gap-4 lg:gap-4">
-          {/* نسخة التيليفون: صورة مدمجة وواضحة باش تبان مع الاختيار فـ نفس الشاشة */}
-          <div className="lg:hidden relative w-full h-[185px] sm:h-[260px] flex items-center justify-center rounded-2xl overflow-hidden bg-black/20">
-            <img
-              ref={mobileImageRef}
-              key={`bg-mobile-${slide.id}`}
-              src={slide.image}
-              alt={activeProduct?.name ?? slide.headline}
-              onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-              className="w-full h-full object-contain object-center cursor-pointer"
-            />
-          </div>
-
-          {/* العمود الأيسر: الاسم، النوتات، الثمن (مدمج فـ التيليفون وكبير فـ البيسي) */}
+          {/* العمود الأيسر: الاسم، النوتات، الثمن */}
           <div
             key={`info-${slide.id}`}
             className="w-full lg:w-[340px] space-y-1.5 sm:space-y-3 lg:space-y-5 text-center lg:text-left"

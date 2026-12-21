@@ -7,18 +7,56 @@ import {
   ChevronRight,
   ShoppingBag,
   Sparkles,
-  ArrowRight,
+  Check,
+  Minus,
+  Plus,
 } from "lucide-react";
 import { HERO_SLIDES, buildProductWhatsAppUrl } from "@/lib/catalog-data";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/db/schema";
 import { WhatsAppIcon } from "./icons";
 
+// ثيم الألوان والكتابة العملاقة لكل سلايد (نفس خدعة الـ 3D)
+const SLIDE_THEMES: Record<
+  string,
+  {
+    bgGradient: string;
+    glowColor: string;
+    bigWord: string;
+    notes: string[];
+    decantPrice: number;
+  }
+> = {
+  "slide-9pm": {
+    bgGradient: "from-[#0D0A0B] via-[#261419] to-[#0A0A0A]",
+    glowColor: "bg-[#C5A059]/25",
+    bigWord: "9PM NIGHT",
+    notes: ["Pomme", "Cannelle", "Vanille"],
+    decantPrice: 55,
+  },
+  "slide-liquid-brun": {
+    bgGradient: "from-[#1A0F0A] via-[#3A2115] to-[#0F0A07]",
+    glowColor: "bg-[#D99B52]/30",
+    bigWord: "LIQUID",
+    notes: ["Vanille", "Cacao", "Cannelle"],
+    decantPrice: 60,
+  },
+};
+
+const DEFAULT_THEME = {
+  bgGradient: "from-[#111315] via-[#1C2426] to-[#0A0A0A]",
+  glowColor: "bg-[#C5A059]/25",
+  bigWord: "DUO SCENT",
+  notes: ["Boisé", "Ambré", "Intense"],
+  decantPrice: 55,
+};
+
 export function HeroCarousel() {
-  const { products, addToCart, setQuickViewProduct, applyCatalogFilter } =
-    useStore();
+  const { products, addToCart, setQuickViewProduct } = useStore();
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [selectedSize, setSelectedSize] = useState<"100ml" | "10ml">("100ml");
+  const [qty, setQty] = useState(1);
 
   const nextSlide = useCallback(
     () => setCurrent((p) => (p + 1) % HERO_SLIDES.length),
@@ -31,30 +69,33 @@ export function HeroCarousel() {
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(nextSlide, 4500);
+    const t = setInterval(nextSlide, 6500);
     return () => clearInterval(t);
   }, [paused, nextSlide]);
 
+  // رجّع الكمية لـ 1 ملي يتبدل العطر
+  useEffect(() => {
+    setQty(1);
+    setSelectedSize("100ml");
+  }, [current]);
+
   const slide = HERO_SLIDES[current];
+  const theme = SLIDE_THEMES[slide.id] ?? DEFAULT_THEME;
+
   const featured = slide.featuredSlugs
     .map((s) => products.find((p) => p.slug === s))
     .filter((p): p is Product => Boolean(p));
 
-  // Primary CTA: browse the full collection, or add the featured bottle(s) to the cart
-  const handlePrimaryCta = () => {
-    if (slide.primaryAction === "collection") {
-      applyCatalogFilter({
-        tab: "all",
-        gender: "all",
-        brand: "all",
-        note: "all",
-        search: "",
-        scrollToGrid: true,
-      });
-      return;
-    }
-    if (featured.length > 0) {
-      featured.forEach((p, i) => addToCart(p, 1, i === featured.length - 1));
+  const activeProduct = featured[0];
+  const unitPrice =
+    selectedSize === "100ml"
+      ? activeProduct?.priceMad ?? 320
+      : theme.decantPrice;
+  const totalPrice = unitPrice * qty;
+
+  const handleAdd = () => {
+    if (activeProduct) {
+      addToCart(activeProduct, qty, true);
     } else {
       document
         .getElementById("catalogue")
@@ -62,197 +103,254 @@ export function HeroCarousel() {
     }
   };
 
-  // Secondary CTA: jump to the best-sellers, or open the featured bottle's quick view
-  const handleSecondaryCta = () => {
-    if (slide.secondaryAction === "bestsellers") {
-      applyCatalogFilter({
-        tab: "bestsellers",
-        gender: "all",
-        brand: "all",
-        note: "all",
-        search: "",
-        scrollToGrid: true,
-      });
-      return;
-    }
-    if (featured[0]) setQuickViewProduct(featured[0]);
-  };
-
-  // Slide 1 carries its own typographic arrow in the label; other slides get the icon
-  const showArrowIcon = !slide.ctaText.includes("→");
-
   return (
     <section
-      className="relative w-full h-[640px] sm:h-[680px] lg:h-[720px] bg-[#0A0A0A] overflow-hidden select-none"
+      className={`relative w-full min-h-[680px] lg:h-[740px] bg-gradient-to-br ${theme.bgGradient} transition-all duration-1000 ease-out overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {HERO_SLIDES.map((s, index) => {
-        const active = index === current;
-        return (
-          <div
-            key={s.id}
-            aria-hidden={!active}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
-              active ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-            }`}
-          >
-            <img
-              src={s.image}
-              alt={s.headline.replace("\n", " ")}
-              className={`w-full h-full object-cover transition-transform duration-[7000ms] ease-out ${
-                active ? "scale-105" : "scale-100"
-              }`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-transparent to-[#0A0A0A]/40" />
-          </div>
-        );
-      })}
+      {/* إضاءة دائرية ناعمة ورا القرعة */}
+      <div
+        className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] rounded-full blur-[110px] transition-all duration-1000 ${theme.glowColor}`}
+      />
 
-      <div className="relative z-20 max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      {/* الكتابة العملاقة في الخلفية (تأثير Parallax) */}
+      <div
+        key={`word-${slide.id}`}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+      >
+        <span className="font-serif font-black uppercase text-white/[0.06] text-[100px] sm:text-[160px] lg:text-[230px] leading-none tracking-[0.08em] whitespace-nowrap transition-all duration-700 scale-100">
+          {theme.bigWord}
+        </span>
+      </div>
+
+      {/* المحتوى الرئيسي (3 أعمدة) */}
+      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* العمود الأيسر: الاسم، النوتات، الثمن */}
           <div
-            key={slide.id}
-            className="lg:col-span-7 space-y-5 sm:space-y-6 animate-[fadeInUp_0.7s_ease-out]"
+            key={`info-${slide.id}`}
+            className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-2 lg:order-1"
           >
-            {/* Top pill badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C5A059]/15 border border-[#C5A059]/40 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#C5A059]/40 backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5 text-[#D9BD7F]" strokeWidth={1.6} />
-              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D9BD7F]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D9BD7F]">
                 {slide.eyebrow}
               </span>
             </div>
 
-            {/* Main headline */}
-            <h1 className="font-serif text-[40px] sm:text-5xl md:text-6xl xl:text-[68px] font-semibold text-white leading-[1.04] tracking-tight whitespace-pre-line text-balance">
-              {slide.headline}
+            <h1 className="font-serif text-3xl sm:text-4xl xl:text-5xl font-semibold text-white leading-[1.08] whitespace-pre-line">
+              {activeProduct?.name ?? slide.headline}
             </h1>
 
-           
-
-            {/* Highlight line */}
-            <div className="inline-flex items-center gap-2.5 text-xs sm:text-sm text-[#D9BD7F] font-medium">
-              <span className="w-2 h-2 rounded-full bg-[#C5A059] animate-pulse" />
-              {slide.highlightLine}
+            {/* شارات المكونات (Notes) */}
+            <div className="flex flex-wrap justify-center lg:justify-start gap-2">
+              {theme.notes.map((note) => (
+                <span
+                  key={note}
+                  className="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.16em] font-semibold bg-white/10 border border-white/15 text-white/85 backdrop-blur-sm"
+                >
+                  {note}
+                </span>
+              ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {/* Primary gold button */}
-              <button
-                type="button"
-                onClick={handlePrimaryCta}
-                className="group inline-flex items-center gap-3 px-6 sm:px-9 py-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs sm:text-sm font-bold uppercase tracking-[0.16em] shadow-[0_12px_35px_rgba(197,160,89,0.35)] hover:shadow-[0_16px_45px_rgba(197,160,89,0.5)] hover:-translate-y-0.5 transition-all cursor-pointer"
-              >
-                <span>{slide.ctaText}</span>
-                {showArrowIcon && (
-                  <ArrowRight
-                    className="w-4 h-4 transition-transform group-hover:translate-x-1"
-                    strokeWidth={2}
+            <div className="pt-1">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-white/50 block">
+                À partir de
+              </span>
+              <span className="font-serif text-4xl sm:text-5xl font-bold text-[#D9BD7F] tabular-nums">
+                {theme.decantPrice} <span className="text-xl">MAD</span>
+              </span>
+            </div>
+          </div>
+
+          {/* العمود الأوسط: القرعة بخدعة الـ 3D العائمة */}
+          <div className="lg:col-span-4 flex items-center justify-center order-1 lg:order-2">
+            <div
+              key={`bottle-${slide.id}`}
+              onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+              className="group relative cursor-pointer [perspective:1200px]"
+            >
+              <div className="relative w-[230px] h-[290px] sm:w-[290px] sm:h-[360px] lg:w-[320px] lg:h-[390px] rounded-[28px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-8deg)_rotateX(4deg)_translateY(-8px)] animate-[fadeInUp_0.6s_ease-out]">
+                {activeProduct ? (
+                  <ProductImage
+                    src={activeProduct.imagePrimary}
+                    alt={activeProduct.name}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                ) : (
+                  <img
+                    src={slide.image}
+                    alt={slide.headline}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                 )}
-              </button>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10 pointer-events-none" />
+              </div>
 
-              {/* Secondary outline button */}
-              <button
-                type="button"
-                onClick={handleSecondaryCta}
-                className="inline-flex items-center justify-center px-6 sm:px-7 py-[15px] rounded-full border border-[#C5A059] bg-transparent text-[#F8F8F8] text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] hover:bg-[#C5A059] hover:text-[#0F0F0F] transition-all duration-300 cursor-pointer"
-              >
-                {slide.secondaryCtaText}
-              </button>
+              {/* ظل ثلاثي الأبعاد تحت القرعة */}
+              <div className="mx-auto mt-4 w-3/4 h-4 rounded-full bg-black/60 blur-md transition-all duration-500 group-hover:w-2/3 group-hover:opacity-70" />
+            </div>
+          </div>
 
-              {featured[0] && (
+          {/* العمود الأيمن: بطاقة التخصيص (100ml vs 10ml) */}
+          <div className="lg:col-span-4 flex justify-center lg:justify-end order-3">
+            <div className="w-full max-w-[340px] rounded-3xl bg-white/[0.08] backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.5)] space-y-5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 className="font-serif text-lg uppercase tracking-[0.14em] text-white">
+                  Choisissez le format
+                </h2>
+                <span className="text-[10px] uppercase tracking-widest text-[#D9BD7F] font-semibold">
+                  100% Authentique
+                </span>
+              </div>
+
+              {/* اختيار الحجم 100ml أو 10ml */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSize("100ml")}
+                  className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
+                    selectedSize === "100ml"
+                      ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
+                      : "bg-black/30 border-white/15 text-white hover:border-[#C5A059]/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold">100 ml</span>
+                    {selectedSize === "100ml" && <Check className="w-4 h-4" />}
+                  </div>
+                  <span
+                    className={`text-[11px] block mt-0.5 ${
+                      selectedSize === "100ml" ? "text-[#0F0F0F]/80" : "text-white/60"
+                    }`}
+                  >
+                    Flacon • {activeProduct?.priceMad ?? 320} MAD
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedSize("10ml")}
+                  className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
+                    selectedSize === "10ml"
+                      ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
+                      : "bg-black/30 border-white/15 text-white hover:border-[#C5A059]/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold">10 ml</span>
+                    {selectedSize === "10ml" && <Check className="w-4 h-4" />}
+                  </div>
+                  <span
+                    className={`text-[11px] block mt-0.5 ${
+                      selectedSize === "10ml" ? "text-[#0F0F0F]/80" : "text-white/60"
+                    }`}
+                  >
+                    Décant • {theme.decantPrice} MAD
+                  </span>
+                </button>
+              </div>
+
+              {/* الكمية + زر الإضافة */}
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 rounded-full bg-black/40 border border-white/15 px-2.5 py-2 text-white">
+                  <button
+                    type="button"
+                    aria-label="Diminuer"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="w-5 text-center text-sm font-bold tabular-nums">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Augmenter"
+                    onClick={() => setQty((q) => q + 1)}
+                    className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{totalPrice} MAD</span>
+                </button>
+              </div>
+
+              {activeProduct && (
                 <a
-                  href={buildProductWhatsAppUrl(featured[0].name, featured[0].priceMad)}
+                  href={buildProductWhatsAppUrl(
+                    `${activeProduct.name} (${selectedSize})`,
+                    totalPrice
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Commander sur WhatsApp"
-                  className="inline-flex items-center justify-center w-[52px] h-[52px] rounded-full bg-[#25D366] text-white shadow-lg hover:scale-105 transition-transform"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#25D366]/90 hover:bg-[#25D366] text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
                 >
-                  <WhatsAppIcon className="w-6 h-6" />
+                  <WhatsAppIcon className="w-4 h-4" />
+                  Commander sur WhatsApp
                 </a>
               )}
             </div>
           </div>
-
-          {/* Spotlight bottles */}
-          {featured.length > 0 && (
-            <div className="hidden lg:flex lg:col-span-5 justify-end gap-4">
-              {featured.map((p) => (
-                <div
-                  key={p.slug}
-                  className={`${featured.length > 1 ? "w-[230px]" : "w-[330px]"} rounded-2xl bg-[#121212]/80 backdrop-blur-xl border border-[#C5A059]/35 p-4 shadow-[0_30px_80px_rgba(0,0,0,0.75)]`}
-                >
-                  <div
-                    onClick={() => setQuickViewProduct(p)}
-                    className={`relative ${featured.length > 1 ? "h-56" : "h-64"} rounded-xl overflow-hidden mb-3.5 cursor-pointer group bg-[#0F0F0F]`}
-                  >
-                    <ProductImage
-                      src={p.imagePrimary}
-                      alt={p.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                    />
-                    <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-widest text-white bg-black/60 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15">
-                      {p.gender === "Femme"
-                        ? "Pour Elle"
-                        : p.gender === "Homme"
-                        ? "Pour Lui"
-                        : "Unisex"}
-                    </span>
-                  </div>
-                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#C5A059]">
-                    {p.brand}
-                  </p>
-                  <h3 className="font-serif text-xl font-semibold text-white leading-tight">
-                    {p.name}
-                  </h3>
-                  <p className="text-[11px] text-white/60 mt-0.5 line-clamp-1">
-                    {p.shortTagline}
-                  </p>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/10">
-                    <span className="text-lg font-bold text-[#D9BD7F] tabular-nums">
-                      {p.priceMad} MAD
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => addToCart(p, 1, true)}
-                      aria-label={`Ajouter ${p.name} au panier`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11px] font-bold uppercase tracking-wider cursor-pointer"
-                    >
-                      <ShoppingBag className="w-3.5 h-3.5" strokeWidth={2} />
-                      Ajouter
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Navigation arrows only (01 - 02 - 03 removed) */}
-      <div className="absolute bottom-6 inset-x-0 z-30">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-end">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={prevSlide}
-              aria-label="Précédent"
-              className="w-10 h-10 rounded-full border border-[#C5A059]/40 bg-black/50 hover:bg-[#C5A059] text-white hover:text-[#0F0F0F] flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" strokeWidth={1.7} />
-            </button>
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Suivant"
-              className="w-10 h-10 rounded-full border border-[#C5A059]/40 bg-black/50 hover:bg-[#C5A059] text-white hover:text-[#0F0F0F] flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" strokeWidth={1.7} />
-            </button>
-          </div>
+      {/* شريط الدوائر للتبديل بين العطور (نفس الستايل ديال الصورة) */}
+      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-8 flex items-center justify-center gap-3 sm:gap-4">
+        <button
+          type="button"
+          onClick={prevSlide}
+          aria-label="Précédent"
+          className="w-9 h-9 rounded-full border border-white/25 bg-black/30 hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {HERO_SLIDES.map((s, idx) => {
+            const isActive = idx === current;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setCurrent(idx)}
+                aria-label={s.headline}
+                className={`relative rounded-full overflow-hidden border-2 transition-all duration-500 cursor-pointer ${
+                  isActive
+                    ? "w-14 h-14 sm:w-16 sm:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.55)]"
+                    : "w-10 h-10 sm:w-11 sm:h-11 border-white/25 opacity-60 hover:opacity-100 hover:scale-105"
+                }`}
+              >
+                <img
+                  src={s.image}
+                  alt={s.headline}
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            );
+          })}
         </div>
+
+        <button
+          type="button"
+          onClick={nextSlide}
+          aria-label="Suivant"
+          className="w-9 h-9 rounded-full border border-white/25 bg-black/30 hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
     </section>
   );

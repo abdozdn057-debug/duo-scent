@@ -18,37 +18,32 @@ import { WhatsAppIcon } from "./icons";
 const SLIDE_THEMES: Record<
   string,
   {
-    bgGradient: string;
-    glowColor: string;
+    bgFallback: string;
     bigWord: string;
     notes: string[];
     decantPrice: number;
   }
 > = {
   "slide-urban-man": {
-    bgGradient: "from-[#171207] via-[#3A2B0E] to-[#0A0A0A]",
-    glowColor: "bg-[#D9B154]/30",
+    bgFallback: "bg-[#140F06]",
     bigWord: "URBAN MAN",
     notes: ["Bergamote", "Lavande", "Ambroxan"],
     decantPrice: 55,
   },
   "slide-musamam-black": {
-    bgGradient: "from-[#0D0E10] via-[#22252A] to-[#080808]",
-    glowColor: "bg-slate-400/20",
+    bgFallback: "bg-[#0D0E10]",
     bigWord: "MUSAMAM",
     notes: ["Lavande", "Fève Tonka", "Cèdre"],
     decantPrice: 65,
   },
   "slide-prohibit-rouge": {
-    bgGradient: "from-[#1A060A] via-[#4A0F18] to-[#0B0405]",
-    glowColor: "bg-red-500/25",
+    bgFallback: "bg-[#160508]",
     bigWord: "PROHIBIT",
     notes: ["Tubéreuse", "Fleur d'oranger", "Patchouli"],
     decantPrice: 45,
   },
   "slide-proud-of-you": {
-    bgGradient: "from-[#1C0E06] via-[#4A2210] to-[#0D0704]",
-    glowColor: "bg-amber-500/30",
+    bgFallback: "bg-[#190D06]",
     bigWord: "PROUD",
     notes: ["Châtaigne", "Vanille", "Ambre"],
     decantPrice: 45,
@@ -56,8 +51,7 @@ const SLIDE_THEMES: Record<
 };
 
 const DEFAULT_THEME = {
-  bgGradient: "from-[#111315] via-[#1C2426] to-[#0A0A0A]",
-  glowColor: "bg-[#C5A059]/25",
+  bgFallback: "bg-[#111315]",
   bigWord: "DUO SCENT",
   notes: ["Boisé", "Ambré", "Intense"],
   decantPrice: 55,
@@ -116,42 +110,39 @@ export function HeroCarousel() {
 
   return (
     <section
-      className={`relative w-full min-h-[660px] lg:h-[720px] bg-gradient-to-br ${theme.bgGradient} transition-all duration-1000 ease-out overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12`}
+      className={`relative w-full min-h-[650px] lg:h-[740px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12 transition-colors duration-700`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* إضاءة دائرية ناعمة ورا القرعة */}
-      <div
-        className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] rounded-full blur-[110px] transition-all duration-1000 ${theme.glowColor}`}
+      {/* الصورة كاملة كخلفية بدون أي مربع أو إطار */}
+      <img
+        key={`bg-${slide.id}`}
+        src={slide.image}
+        alt={activeProduct?.name ?? slide.headline}
+        onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+        className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out scale-100 hover:scale-[1.03] cursor-pointer"
       />
 
-      {/* الكتابة العملاقة في الخلفية */}
-      <div
-        key={`word-${slide.id}`}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-      >
-        <span className="font-serif font-black uppercase text-white/[0.06] text-[100px] sm:text-[160px] lg:text-[230px] leading-none tracking-[0.08em] whitespace-nowrap transition-all duration-700 scale-100">
-          {theme.bigWord}
-        </span>
-      </div>
+      {/* تظليل خفيف غير فـ الجناب باش تبان الكتابة مزيان، والوسط كيبقى صافي */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
 
-      {/* المحتوى الرئيسي */}
+      {/* المحتوى الرئيسي: اليسار (الاسم والنوتات) + الوسط خاوي للقرعة + اليمين (الاختيار) */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-4">
           {/* العمود الأيسر: الاسم، النوتات، الثمن */}
           <div
             key={`info-${slide.id}`}
-            className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-2 lg:order-1"
+            className="w-full lg:w-[340px] space-y-4 sm:space-y-5 text-center lg:text-left"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-[#C5A059]/40 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/35 border border-[#C5A059]/45 backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-[#D9BD7F]" strokeWidth={1.6} />
               <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D9BD7F]">
                 {slide.eyebrow}
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl sm:text-4xl xl:text-5xl font-semibold text-white leading-[1.08] whitespace-pre-line">
+            <h1 className="font-serif text-3xl sm:text-4xl xl:text-5xl font-semibold text-white leading-[1.08] drop-shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
               {activeProduct?.name ?? slide.headline}
             </h1>
 
@@ -159,7 +150,7 @@ export function HeroCarousel() {
               {theme.notes.map((note) => (
                 <span
                   key={note}
-                  className="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.16em] font-semibold bg-white/10 border border-white/15 text-white/85 backdrop-blur-sm"
+                  className="px-3 py-1 rounded-full text-[10px] uppercase tracking-[0.16em] font-semibold bg-black/35 border border-white/20 text-white/90 backdrop-blur-md"
                 >
                   {note}
                 </span>
@@ -167,156 +158,137 @@ export function HeroCarousel() {
             </div>
 
             <div className="pt-1">
-              <span className="text-[10px] uppercase tracking-[0.2em] text-white/50 block">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-white/70 block">
                 À partir de
               </span>
-              <span className="font-serif text-4xl sm:text-5xl font-bold text-[#D9BD7F] tabular-nums">
+              <span className="font-serif text-4xl sm:text-5xl font-bold text-[#D9BD7F] tabular-nums drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
                 {theme.decantPrice} <span className="text-xl">MAD</span>
               </span>
             </div>
           </div>
 
-          {/* العمود الأوسط: صورة الـ Hero السينمائية بقياس 16:9 */}
-          <div className="lg:col-span-4 flex items-center justify-center order-1 lg:order-2">
-            <div
-              key={`bottle-${slide.id}`}
-              onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-              className="group relative w-full max-w-[460px] cursor-pointer [perspective:1200px]"
-            >
-              <div className="relative w-full aspect-[16/9] rounded-[24px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-6deg)_rotateX(3deg)_translateY(-6px)]">
-                <img
-                  src={slide.image}
-                  alt={activeProduct?.name ?? slide.headline}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/5 pointer-events-none" />
-              </div>
-
-              <div className="mx-auto mt-4 w-3/4 h-4 rounded-full bg-black/60 blur-md transition-all duration-500 group-hover:w-2/3 group-hover:opacity-70" />
-            </div>
-          </div>
+          {/* فراغ فـ الوسط باش تبان القرعة والمكونات ديالها كاملين */}
+          <div className="hidden lg:block flex-1" aria-hidden="true" />
 
           {/* العمود الأيمن: اختيار الحجم 100ml / 10ml */}
-          <div className="lg:col-span-4 flex justify-center lg:justify-end order-3">
-            <div className="w-full max-w-[340px] rounded-3xl bg-white/[0.08] backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.5)] space-y-5">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <h2 className="font-serif text-lg uppercase tracking-[0.14em] text-white">
-                  Choisissez le format
-                </h2>
-                <span className="text-[10px] uppercase tracking-widest text-[#D9BD7F] font-semibold">
-                  100% Authentique
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSize("100ml")}
-                  className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
-                    selectedSize === "100ml"
-                      ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
-                      : "bg-black/30 border-white/15 text-white hover:border-[#C5A059]/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold">100 ml</span>
-                    {selectedSize === "100ml" && <Check className="w-4 h-4" />}
-                  </div>
-                  <span
-                    className={`text-[11px] block mt-0.5 ${
-                      selectedSize === "100ml"
-                        ? "text-[#0F0F0F]/80"
-                        : "text-white/60"
-                    }`}
-                  >
-                    Flacon • {activeProduct?.priceMad ?? 299} MAD
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedSize("10ml")}
-                  className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
-                    selectedSize === "10ml"
-                      ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
-                      : "bg-black/30 border-white/15 text-white hover:border-[#C5A059]/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold">10 ml</span>
-                    {selectedSize === "10ml" && <Check className="w-4 h-4" />}
-                  </div>
-                  <span
-                    className={`text-[11px] block mt-0.5 ${
-                      selectedSize === "10ml"
-                        ? "text-[#0F0F0F]/80"
-                        : "text-white/60"
-                    }`}
-                  >
-                    Décant • {theme.decantPrice} MAD
-                  </span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <div className="flex items-center gap-2 rounded-full bg-black/40 border border-white/15 px-2.5 py-2 text-white">
-                  <button
-                    type="button"
-                    aria-label="Diminuer"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-                  >
-                    <Minus className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="w-5 text-center text-sm font-bold tabular-nums">
-                    {qty}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Augmenter"
-                    onClick={() => setQty((q) => q + 1)}
-                    className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleAdd}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>{totalPrice} MAD</span>
-                </button>
-              </div>
-
-              {activeProduct && (
-                <a
-                  href={buildProductWhatsAppUrl(
-                    `${activeProduct.name} (${selectedSize})`,
-                    totalPrice
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#25D366]/90 hover:bg-[#25D366] text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
-                >
-                  <WhatsAppIcon className="w-4 h-4" />
-                  Commander sur WhatsApp
-                </a>
-              )}
+          <div className="w-full max-w-[330px] rounded-3xl bg-black/40 backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.55)] space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h2 className="font-serif text-lg uppercase tracking-[0.14em] text-white">
+                Choisissez le format
+              </h2>
+              <span className="text-[10px] uppercase tracking-widest text-[#D9BD7F] font-semibold">
+                100% Authentique
+              </span>
             </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setSelectedSize("100ml")}
+                className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
+                  selectedSize === "100ml"
+                    ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
+                    : "bg-black/35 border-white/15 text-white hover:border-[#C5A059]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold">100 ml</span>
+                  {selectedSize === "100ml" && <Check className="w-4 h-4" />}
+                </div>
+                <span
+                  className={`text-[11px] block mt-0.5 ${
+                    selectedSize === "100ml"
+                      ? "text-[#0F0F0F]/80"
+                      : "text-white/65"
+                  }`}
+                >
+                  Flacon • {activeProduct?.priceMad ?? 299} MAD
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedSize("10ml")}
+                className={`relative rounded-2xl p-3 text-left border transition-all cursor-pointer ${
+                  selectedSize === "10ml"
+                    ? "bg-[#C5A059] border-[#D9BD7F] text-[#0F0F0F] shadow-lg"
+                    : "bg-black/35 border-white/15 text-white hover:border-[#C5A059]/60"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold">10 ml</span>
+                  {selectedSize === "10ml" && <Check className="w-4 h-4" />}
+                </div>
+                <span
+                  className={`text-[11px] block mt-0.5 ${
+                    selectedSize === "10ml"
+                      ? "text-[#0F0F0F]/80"
+                      : "text-white/65"
+                  }`}
+                >
+                  Décant • {theme.decantPrice} MAD
+                </span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 rounded-full bg-black/45 border border-white/15 px-2.5 py-2 text-white">
+                <button
+                  type="button"
+                  aria-label="Diminuer"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="w-5 text-center text-sm font-bold tabular-nums">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Augmenter"
+                  onClick={() => setQty((q) => q + 1)}
+                  className="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 transition-all shadow-lg cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>{totalPrice} MAD</span>
+              </button>
+            </div>
+
+            {activeProduct && (
+              <a
+                href={buildProductWhatsAppUrl(
+                  `${activeProduct.name} (${selectedSize})`,
+                  totalPrice
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#25D366]/90 hover:bg-[#25D366] text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                Commander sur WhatsApp
+              </a>
+            )}
           </div>
         </div>
       </div>
 
       {/* شريط الدوائر للتبديل بين العطور */}
-      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-8 flex items-center justify-center gap-3 sm:gap-4">
+      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-6 flex items-center justify-center gap-3 sm:gap-4">
         <button
           type="button"
           onClick={prevSlide}
           aria-label="Précédent"
-          className="w-9 h-9 rounded-full border border-white/25 bg-black/30 hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+          className="w-9 h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -332,8 +304,8 @@ export function HeroCarousel() {
                 aria-label={s.headline}
                 className={`relative rounded-full overflow-hidden border-2 transition-all duration-500 cursor-pointer ${
                   isActive
-                    ? "w-14 h-14 sm:w-16 sm:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.55)]"
-                    : "w-10 h-10 sm:w-11 sm:h-11 border-white/25 opacity-60 hover:opacity-100 hover:scale-105"
+                    ? "w-14 h-14 sm:w-16 sm:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.65)]"
+                    : "w-10 h-10 sm:w-11 sm:h-11 border-white/30 opacity-70 hover:opacity-100 hover:scale-105"
                 }`}
               >
                 <img
@@ -350,7 +322,7 @@ export function HeroCarousel() {
           type="button"
           onClick={nextSlide}
           aria-label="Suivant"
-          className="w-9 h-9 rounded-full border border-white/25 bg-black/30 hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+          className="w-9 h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

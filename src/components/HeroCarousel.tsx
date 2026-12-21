@@ -99,7 +99,7 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
-  // أنيماسيون طيران العطر من الوسط نيشان للباني
+  // أنيماسيون: المنتوج كيتّـهز من الوسط وكيمشي فـ قوس نيشان للباني
   const triggerFlyToCart = (imageSrc: string) => {
     const startEl = heroImageRef.current;
     if (!startEl) return;
@@ -119,61 +119,94 @@ export function HeroCarousel() {
           height: 32,
         };
 
-    const flyer = document.createElement("img");
-    flyer.src = imageSrc;
-    flyer.alt = "";
-    const size = 110;
-    const startX = startRect.left + startRect.width / 2 - size / 2;
-    const startY = startRect.top + startRect.height / 2 - size / 2;
-    const endX = endRect.left + endRect.width / 2 - 14;
-    const endY = endRect.top + endRect.height / 2 - 14;
+    const cardWidth = 170;
+    const cardHeight = 200;
 
+    const startX = startRect.left + startRect.width / 2 - cardWidth / 2;
+    const startY = startRect.top + startRect.height / 2 - cardHeight / 2;
+    const endX = endRect.left + endRect.width / 2 - cardWidth / 2;
+    const endY = endRect.top + endRect.height / 2 - cardHeight / 2;
+
+    const deltaX = endX - startX;
+    const deltaY = endY - startY;
+
+    const flyer = document.createElement("div");
     Object.assign(flyer.style, {
       position: "fixed",
       left: `${startX}px`,
       top: `${startY}px`,
-      width: `${size}px`,
-      height: `${size}px`,
-      objectFit: "cover",
-      borderRadius: "9999px",
-      border: "2.5px solid #D9BD7F",
-      boxShadow: "0 18px 40px rgba(0,0,0,0.65), 0 0 28px rgba(217,189,127,0.75)",
+      width: `${cardWidth}px`,
+      height: `${cardHeight}px`,
+      borderRadius: "20px",
+      overflow: "hidden",
+      boxShadow:
+        "0 28px 60px rgba(0,0,0,0.65), 0 0 0 1.5px rgba(217,189,127,0.7)",
       zIndex: "9999",
       pointerEvents: "none",
-      transition: "all 0.9s cubic-bezier(0.22, 1, 0.36, 1)",
-      transform: "scale(1) rotate(0deg)",
-      opacity: "1",
+      transformOrigin: "center center",
+      willChange: "transform, opacity",
     });
 
+    const img = document.createElement("img");
+    img.src = imageSrc;
+    img.alt = "";
+    Object.assign(img.style, {
+      width: "100%",
+      height: "100%",
+      objectFit: "cover",
+      objectPosition: "center",
+      display: "block",
+    });
+
+    flyer.appendChild(img);
     document.body.appendChild(flyer);
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        Object.assign(flyer.style, {
-          left: `${endX}px`,
-          top: `${endY}px`,
-          width: "28px",
-          height: "28px",
-          transform: "scale(0.45) rotate(18deg)",
-          opacity: "0.2",
-        });
-      });
-    });
+    const animation = flyer.animate(
+      [
+        {
+          transform: "translate3d(0px, 0px, 0) scale(1) rotate(0deg)",
+          opacity: 1,
+          offset: 0,
+        },
+        {
+          // هزّة خفيفة الفوق بحال إلا المنتوج تهز من الشاشة
+          transform: `translate3d(${deltaX * 0.08}px, -42px, 0) scale(1.16) rotate(-3deg)`,
+          opacity: 1,
+          offset: 0.24,
+        },
+        {
+          // قوس ناعم فـ اتجاه الباني
+          transform: `translate3d(${deltaX * 0.58}px, ${deltaY * 0.42 - 75}px, 0) scale(0.68) rotate(5deg)`,
+          opacity: 0.92,
+          offset: 0.65,
+        },
+        {
+          transform: `translate3d(${deltaX}px, ${deltaY}px, 0) scale(0.16) rotate(10deg)`,
+          opacity: 0.15,
+          offset: 1,
+        },
+      ],
+      {
+        duration: 950,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "forwards",
+      }
+    );
 
-    setTimeout(() => {
+    animation.onfinish = () => {
       flyer.remove();
       if (cartEl) {
         cartEl.animate(
           [
             { transform: "scale(1)" },
-            { transform: "scale(1.28)" },
+            { transform: "scale(1.26)" },
             { transform: "scale(0.95)" },
             { transform: "scale(1)" },
           ],
           { duration: 380, easing: "ease-out" }
         );
       }
-    }, 920);
+    };
   };
 
   const handleAdd = () => {
@@ -181,7 +214,7 @@ export function HeroCarousel() {
       triggerFlyToCart(slide.image);
       setTimeout(() => {
         addToCart(activeProduct, qty, false);
-      }, 500);
+      }, 650);
     } else {
       document
         .getElementById("catalogue")

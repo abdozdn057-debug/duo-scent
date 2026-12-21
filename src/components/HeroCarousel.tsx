@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { ProductImage } from "./ProductImage";
 import {
   ChevronLeft,
   ChevronRight,
@@ -117,13 +116,13 @@ export function HeroCarousel() {
 
   return (
     <section
-      className={`relative w-full min-h-[680px] lg:h-[740px] bg-gradient-to-br ${theme.bgGradient} transition-all duration-1000 ease-out overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12`}
+      className={`relative w-full min-h-[660px] lg:h-[720px] bg-gradient-to-br ${theme.bgGradient} transition-all duration-1000 ease-out overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
       {/* إضاءة دائرية ناعمة ورا القرعة */}
       <div
-        className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] rounded-full blur-[110px] transition-all duration-1000 ${theme.glowColor}`}
+        className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[560px] sm:h-[560px] rounded-full blur-[110px] transition-all duration-1000 ${theme.glowColor}`}
       />
 
       {/* الكتابة العملاقة في الخلفية */}
@@ -177,28 +176,20 @@ export function HeroCarousel() {
             </div>
           </div>
 
-          {/* العمود الأوسط: القرعة بخدعة الـ 3D */}
+          {/* العمود الأوسط: صورة الـ Hero السينمائية بقياس 16:9 */}
           <div className="lg:col-span-4 flex items-center justify-center order-1 lg:order-2">
             <div
               key={`bottle-${slide.id}`}
               onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-              className="group relative cursor-pointer [perspective:1200px]"
+              className="group relative w-full max-w-[460px] cursor-pointer [perspective:1200px]"
             >
-              <div className="relative w-[230px] h-[290px] sm:w-[290px] sm:h-[360px] lg:w-[320px] lg:h-[390px] rounded-[28px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-8deg)_rotateX(4deg)_translateY(-8px)]">
-                {activeProduct ? (
-                  <ProductImage
-                    src={activeProduct.imagePrimary}
-                    alt={activeProduct.name}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                ) : (
-                  <img
-                    src={slide.image}
-                    alt={slide.headline}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10 pointer-events-none" />
+              <div className="relative w-full aspect-[16/9] rounded-[24px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-6deg)_rotateX(3deg)_translateY(-6px)]">
+                <img
+                  src={slide.image}
+                  alt={activeProduct?.name ?? slide.headline}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-white/5 pointer-events-none" />
               </div>
 
               <div className="mx-auto mt-4 w-3/4 h-4 rounded-full bg-black/60 blur-md transition-all duration-500 group-hover:w-2/3 group-hover:opacity-70" />
@@ -233,7 +224,9 @@ export function HeroCarousel() {
                   </div>
                   <span
                     className={`text-[11px] block mt-0.5 ${
-                      selectedSize === "100ml" ? "text-[#0F0F0F]/80" : "text-white/60"
+                      selectedSize === "100ml"
+                        ? "text-[#0F0F0F]/80"
+                        : "text-white/60"
                     }`}
                   >
                     Flacon • {activeProduct?.priceMad ?? 299} MAD
@@ -255,7 +248,9 @@ export function HeroCarousel() {
                   </div>
                   <span
                     className={`text-[11px] block mt-0.5 ${
-                      selectedSize === "10ml" ? "text-[#0F0F0F]/80" : "text-white/60"
+                      selectedSize === "10ml"
+                        ? "text-[#0F0F0F]/80"
+                        : "text-white/60"
                     }`}
                   >
                     Décant • {theme.decantPrice} MAD

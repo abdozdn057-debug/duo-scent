@@ -110,24 +110,24 @@ export function HeroCarousel() {
 
   return (
     <section
-      className={`relative w-full min-h-[650px] lg:h-[740px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12 transition-colors duration-700`}
+      className={`relative w-full min-h-[500px] lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12 transition-colors duration-700`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* الصورة كاملة كخلفية بدون أي مربع أو إطار */}
+      {/* الصورة كاملة كخلفية بدون قص أو زوم */}
       <img
         key={`bg-${slide.id}`}
         src={slide.image}
         alt={activeProduct?.name ?? slide.headline}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-        className="absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out scale-100 hover:scale-[1.03] cursor-pointer"
+        className="absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
       />
 
       {/* تظليل خفيف غير فـ الجناب باش تبان الكتابة مزيان، والوسط كيبقى صافي */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
 
-      {/* المحتوى الرئيسي: اليسار (الاسم والنوتات) + الوسط خاوي للقرعة + اليمين (الاختيار) */}
+      {/* المحتوى الرئيسي */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-4">
           {/* العمود الأيسر: الاسم، النوتات، الثمن */}

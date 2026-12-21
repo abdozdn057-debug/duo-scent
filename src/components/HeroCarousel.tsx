@@ -16,7 +16,6 @@ import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/db/schema";
 import { WhatsAppIcon } from "./icons";
 
-// ثيم الألوان والكتابة العملاقة لكل سلايد (نفس خدعة الـ 3D)
 const SLIDE_THEMES: Record<
   string,
   {
@@ -27,19 +26,33 @@ const SLIDE_THEMES: Record<
     decantPrice: number;
   }
 > = {
-  "slide-9pm": {
-    bgGradient: "from-[#0D0A0B] via-[#261419] to-[#0A0A0A]",
-    glowColor: "bg-[#C5A059]/25",
-    bigWord: "9PM NIGHT",
-    notes: ["Pomme", "Cannelle", "Vanille"],
+  "slide-urban-man": {
+    bgGradient: "from-[#171207] via-[#3A2B0E] to-[#0A0A0A]",
+    glowColor: "bg-[#D9B154]/30",
+    bigWord: "URBAN MAN",
+    notes: ["Bergamote", "Lavande", "Ambroxan"],
     decantPrice: 55,
   },
-  "slide-liquid-brun": {
-    bgGradient: "from-[#1A0F0A] via-[#3A2115] to-[#0F0A07]",
-    glowColor: "bg-[#D99B52]/30",
-    bigWord: "LIQUID",
-    notes: ["Vanille", "Cacao", "Cannelle"],
-    decantPrice: 60,
+  "slide-musamam-black": {
+    bgGradient: "from-[#0D0E10] via-[#22252A] to-[#080808]",
+    glowColor: "bg-slate-400/20",
+    bigWord: "MUSAMAM",
+    notes: ["Lavande", "Fève Tonka", "Cèdre"],
+    decantPrice: 65,
+  },
+  "slide-prohibit-rouge": {
+    bgGradient: "from-[#1A060A] via-[#4A0F18] to-[#0B0405]",
+    glowColor: "bg-red-500/25",
+    bigWord: "PROHIBIT",
+    notes: ["Tubéreuse", "Fleur d'oranger", "Patchouli"],
+    decantPrice: 45,
+  },
+  "slide-proud-of-you": {
+    bgGradient: "from-[#1C0E06] via-[#4A2210] to-[#0D0704]",
+    glowColor: "bg-amber-500/30",
+    bigWord: "PROUD",
+    notes: ["Châtaigne", "Vanille", "Ambre"],
+    decantPrice: 45,
   },
 };
 
@@ -73,7 +86,6 @@ export function HeroCarousel() {
     return () => clearInterval(t);
   }, [paused, nextSlide]);
 
-  // رجّع الكمية لـ 1 ملي يتبدل العطر
   useEffect(() => {
     setQty(1);
     setSelectedSize("100ml");
@@ -89,7 +101,7 @@ export function HeroCarousel() {
   const activeProduct = featured[0];
   const unitPrice =
     selectedSize === "100ml"
-      ? activeProduct?.priceMad ?? 320
+      ? activeProduct?.priceMad ?? 299
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
@@ -114,7 +126,7 @@ export function HeroCarousel() {
         className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[540px] sm:h-[540px] rounded-full blur-[110px] transition-all duration-1000 ${theme.glowColor}`}
       />
 
-      {/* الكتابة العملاقة في الخلفية (تأثير Parallax) */}
+      {/* الكتابة العملاقة في الخلفية */}
       <div
         key={`word-${slide.id}`}
         aria-hidden="true"
@@ -125,7 +137,7 @@ export function HeroCarousel() {
         </span>
       </div>
 
-      {/* المحتوى الرئيسي (3 أعمدة) */}
+      {/* المحتوى الرئيسي */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* العمود الأيسر: الاسم، النوتات، الثمن */}
@@ -144,7 +156,6 @@ export function HeroCarousel() {
               {activeProduct?.name ?? slide.headline}
             </h1>
 
-            {/* شارات المكونات (Notes) */}
             <div className="flex flex-wrap justify-center lg:justify-start gap-2">
               {theme.notes.map((note) => (
                 <span
@@ -166,14 +177,14 @@ export function HeroCarousel() {
             </div>
           </div>
 
-          {/* العمود الأوسط: القرعة بخدعة الـ 3D العائمة */}
+          {/* العمود الأوسط: القرعة بخدعة الـ 3D */}
           <div className="lg:col-span-4 flex items-center justify-center order-1 lg:order-2">
             <div
               key={`bottle-${slide.id}`}
               onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
               className="group relative cursor-pointer [perspective:1200px]"
             >
-              <div className="relative w-[230px] h-[290px] sm:w-[290px] sm:h-[360px] lg:w-[320px] lg:h-[390px] rounded-[28px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-8deg)_rotateX(4deg)_translateY(-8px)] animate-[fadeInUp_0.6s_ease-out]">
+              <div className="relative w-[230px] h-[290px] sm:w-[290px] sm:h-[360px] lg:w-[320px] lg:h-[390px] rounded-[28px] overflow-hidden border border-[#C5A059]/35 bg-black/30 backdrop-blur-sm shadow-[0_35px_90px_rgba(0,0,0,0.75)] transition-all duration-700 ease-out group-hover:scale-105 group-hover:[transform:rotateY(-8deg)_rotateX(4deg)_translateY(-8px)]">
                 {activeProduct ? (
                   <ProductImage
                     src={activeProduct.imagePrimary}
@@ -190,12 +201,11 @@ export function HeroCarousel() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10 pointer-events-none" />
               </div>
 
-              {/* ظل ثلاثي الأبعاد تحت القرعة */}
               <div className="mx-auto mt-4 w-3/4 h-4 rounded-full bg-black/60 blur-md transition-all duration-500 group-hover:w-2/3 group-hover:opacity-70" />
             </div>
           </div>
 
-          {/* العمود الأيمن: بطاقة التخصيص (100ml vs 10ml) */}
+          {/* العمود الأيمن: اختيار الحجم 100ml / 10ml */}
           <div className="lg:col-span-4 flex justify-center lg:justify-end order-3">
             <div className="w-full max-w-[340px] rounded-3xl bg-white/[0.08] backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.5)] space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
@@ -207,7 +217,6 @@ export function HeroCarousel() {
                 </span>
               </div>
 
-              {/* اختيار الحجم 100ml أو 10ml */}
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
@@ -227,7 +236,7 @@ export function HeroCarousel() {
                       selectedSize === "100ml" ? "text-[#0F0F0F]/80" : "text-white/60"
                     }`}
                   >
-                    Flacon • {activeProduct?.priceMad ?? 320} MAD
+                    Flacon • {activeProduct?.priceMad ?? 299} MAD
                   </span>
                 </button>
 
@@ -254,7 +263,6 @@ export function HeroCarousel() {
                 </button>
               </div>
 
-              {/* الكمية + زر الإضافة */}
               <div className="flex items-center gap-2.5">
                 <div className="flex items-center gap-2 rounded-full bg-black/40 border border-white/15 px-2.5 py-2 text-white">
                   <button
@@ -307,7 +315,7 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      {/* شريط الدوائر للتبديل بين العطور (نفس الستايل ديال الصورة) */}
+      {/* شريط الدوائر للتبديل بين العطور */}
       <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-8 flex items-center justify-center gap-3 sm:gap-4">
         <button
           type="button"

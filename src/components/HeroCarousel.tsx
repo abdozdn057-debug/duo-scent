@@ -82,6 +82,16 @@ export function HeroCarousel() {
     []
   );
 
+  // تحميل مسبق لتصاور القرعي باش يتهزو من الضربة اللولة بلا تأخير
+  useEffect(() => {
+    Object.values(SLIDE_THEMES).forEach((t) => {
+      if (t.bottlePng) {
+        const preload = new Image();
+        preload.src = t.bottlePng;
+      }
+    });
+  }, []);
+
   useEffect(() => {
     if (paused) return;
     const t = setInterval(nextSlide, 6500);
@@ -107,11 +117,18 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
-  // أنيماسيون العرض البطيء: القرعة بوحدها (PNG) كتهز كبيرة وتمشي نيشان للباني
-  const triggerFlyToCart = (bottleSrc: string, fallbackSrc: string) => {
+  // أنيماسيون العرض البطيء: كتسنى التصويرة توجد عاد كتهز وتمشي نيشان للباني
+  const triggerFlyToCart = (
+    bottleSrc: string,
+    fallbackSrc: string,
+    onStarted?: () => void
+  ) => {
     const isDesktop = window.innerWidth >= 1024;
     const startEl = isDesktop ? desktopImageRef.current : mobileImageRef.current;
-    if (!startEl) return;
+    if (!startEl) {
+      onStarted?.();
+      return;
+    }
 
     const startRect = startEl.getBoundingClientRect();
     const cartEl =
@@ -140,14 +157,7 @@ export function HeroCarousel() {
     const deltaY = endY - startY;
 
     const img = document.createElement("img");
-    img.src = bottleSrc || fallbackSrc;
     img.alt = "";
-    img.onerror = () => {
-      if (img.src !== fallbackSrc) {
-        img.src = fallbackSrc;
-      }
-    };
-
     Object.assign(img.style, {
       position: "fixed",
       left: `${startX}px`,
@@ -163,67 +173,89 @@ export function HeroCarousel() {
       pointerEvents: "none",
       transformOrigin: "center center",
       willChange: "transform, opacity",
+      opacity: "0",
     });
 
-    document.body.appendChild(img);
+    let started = false;
+    const startAnimation = () => {
+      if (started) return;
+      started = true;
+      document.body.appendChild(img);
+      onStarted?.();
 
-    const animation = img.animate(
-      [
+      const animation = img.animate(
+        [
+          {
+            transform: "translate3d(0px, 0px, 0) scale(0.95) rotate(0deg)",
+            opacity: 0.98,
+            offset: 0,
+          },
+          {
+            transform: `translate3d(0px, ${isDesktop ? "-48px" : "-28px"}, 0) scale(1.18) rotate(-2deg)`,
+            opacity: 1,
+            offset: 0.3,
+          },
+          {
+            transform: `translate3d(${deltaX * 0.25}px, ${deltaY * 0.22 - (isDesktop ? 70 : 38)}px, 0) scale(1.04) rotate(2deg)`,
+            opacity: 1,
+            offset: 0.52,
+          },
+          {
+            transform: `translate3d(${deltaX * 0.75}px, ${deltaY * 0.72 - 22}px, 0) scale(0.52) rotate(6deg)`,
+            opacity: 0.9,
+            offset: 0.82,
+          },
+          {
+            transform: `translate3d(${deltaX}px, ${deltaY}px, 0) scale(0.14) rotate(8deg)`,
+            opacity: 0.1,
+            offset: 1,
+          },
+        ],
         {
-          transform: "translate3d(0px, 0px, 0) scale(0.95) rotate(0deg)",
-          opacity: 0.98,
-          offset: 0,
-        },
-        {
-          transform: `translate3d(0px, ${isDesktop ? "-48px" : "-28px"}, 0) scale(1.18) rotate(-2deg)`,
-          opacity: 1,
-          offset: 0.3,
-        },
-        {
-          transform: `translate3d(${deltaX * 0.25}px, ${deltaY * 0.22 - (isDesktop ? 70 : 38)}px, 0) scale(1.04) rotate(2deg)`,
-          opacity: 1,
-          offset: 0.52,
-        },
-        {
-          transform: `translate3d(${deltaX * 0.75}px, ${deltaY * 0.72 - 22}px, 0) scale(0.52) rotate(6deg)`,
-          opacity: 0.9,
-          offset: 0.82,
-        },
-        {
-          transform: `translate3d(${deltaX}px, ${deltaY}px, 0) scale(0.14) rotate(8deg)`,
-          opacity: 0.1,
-          offset: 1,
-        },
-      ],
-      {
-        duration: 1850,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-        fill: "forwards",
-      }
-    );
+          duration: 1850,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards",
+        }
+      );
 
-    animation.onfinish = () => {
-      img.remove();
-      if (cartEl) {
-        cartEl.animate(
-          [
-            { transform: "scale(1)" },
-            { transform: "scale(1.3)" },
-            { transform: "scale(0.94)" },
-            { transform: "scale(1)" },
-          ],
-          { duration: 420, easing: "ease-out" }
-        );
+      animation.onfinish = () => {
+        img.remove();
+        if (cartEl) {
+          cartEl.animate(
+            [
+              { transform: "scale(1)" },
+              { transform: "scale(1.3)" },
+              { transform: "scale(0.94)" },
+              { transform: "scale(1)" },
+            ],
+            { duration: 420, easing: "ease-out" }
+          );
+        }
+      };
+    };
+
+    img.onload = startAnimation;
+    img.onerror = () => {
+      if (img.src !== fallbackSrc) {
+        img.src = fallbackSrc;
+      } else {
+        startAnimation();
       }
     };
+
+    img.src = bottleSrc || fallbackSrc;
+    if (img.complete && img.naturalWidth > 0) {
+      startAnimation();
+    }
   };
 
   const handleAdd = () => {
     if (activeProduct) {
-      triggerFlyToCart(theme.bottlePng, slide.image);
-      setTimeout(() => {
-        addToCart(activeProduct, qty, false);
-      }, 1500);
+      triggerFlyToCart(theme.bottlePng, slide.image, () => {
+        setTimeout(() => {
+          addToCart(activeProduct, qty, false);
+        }, 1500);
+      });
     } else {
       document
         .getElementById("catalogue")

@@ -69,7 +69,9 @@ export function HeroCarousel() {
   const [paused, setPaused] = useState(false);
   const [selectedSize, setSelectedSize] = useState<"100ml" | "10ml">("100ml");
   const [qty, setQty] = useState(1);
-  const heroImageRef = useRef<HTMLImageElement | null>(null);
+
+  const desktopImageRef = useRef<HTMLImageElement | null>(null);
+  const mobileImageRef = useRef<HTMLImageElement | null>(null);
 
   const nextSlide = useCallback(
     () => setCurrent((p) => (p + 1) % HERO_SLIDES.length),
@@ -107,7 +109,8 @@ export function HeroCarousel() {
 
   // أنيماسيون العرض البطيء: القرعة بوحدها (PNG) كتهز كبيرة وتمشي نيشان للباني
   const triggerFlyToCart = (bottleSrc: string, fallbackSrc: string) => {
-    const startEl = heroImageRef.current;
+    const isDesktop = window.innerWidth >= 1024;
+    const startEl = isDesktop ? desktopImageRef.current : mobileImageRef.current;
     if (!startEl) return;
 
     const startRect = startEl.getBoundingClientRect();
@@ -119,14 +122,14 @@ export function HeroCarousel() {
     const endRect = cartEl
       ? cartEl.getBoundingClientRect()
       : {
-          left: window.innerWidth - 60,
-          top: 28,
+          left: window.innerWidth - 52,
+          top: 24,
           width: 32,
           height: 32,
         };
 
-    const bottleWidth = 210;
-    const bottleHeight = 280;
+    const bottleWidth = isDesktop ? 210 : 135;
+    const bottleHeight = isDesktop ? 280 : 180;
 
     const startX = startRect.left + startRect.width / 2 - bottleWidth / 2;
     const startY = startRect.top + startRect.height / 2 - bottleHeight / 2;
@@ -155,7 +158,7 @@ export function HeroCarousel() {
       objectPosition: "center",
       background: "transparent",
       border: "none",
-      filter: "drop-shadow(0 28px 36px rgba(0, 0, 0, 0.72))",
+      filter: "drop-shadow(0 24px 32px rgba(0, 0, 0, 0.72))",
       zIndex: "9999",
       pointerEvents: "none",
       transformOrigin: "center center",
@@ -172,20 +175,17 @@ export function HeroCarousel() {
           offset: 0,
         },
         {
-          // هزّة بطيئة وكبيرة الفوق
-          transform: `translate3d(0px, -48px, 0) scale(1.22) rotate(-2deg)`,
+          transform: `translate3d(0px, ${isDesktop ? "-48px" : "-30px"}, 0) scale(1.2) rotate(-2deg)`,
           opacity: 1,
           offset: 0.3,
         },
         {
-          // وقفة ناعمة فـ الهوا (Slow Motion)
-          transform: `translate3d(${deltaX * 0.25}px, ${deltaY * 0.22 - 70}px, 0) scale(1.05) rotate(2deg)`,
+          transform: `translate3d(${deltaX * 0.25}px, ${deltaY * 0.22 - (isDesktop ? 70 : 40)}px, 0) scale(1.05) rotate(2deg)`,
           opacity: 1,
           offset: 0.52,
         },
         {
-          // انزلاق بطيء نيشان للباني
-          transform: `translate3d(${deltaX * 0.75}px, ${deltaY * 0.72 - 35}px, 0) scale(0.55) rotate(6deg)`,
+          transform: `translate3d(${deltaX * 0.75}px, ${deltaY * 0.72 - 25}px, 0) scale(0.55) rotate(6deg)`,
           opacity: 0.9,
           offset: 0.82,
         },
@@ -233,35 +233,47 @@ export function HeroCarousel() {
 
   return (
     <section
-      className={`relative w-full min-h-[500px] lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-10 sm:py-12 transition-colors duration-700`}
+      className={`relative w-full lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between py-5 sm:py-8 lg:py-12 transition-colors duration-700`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* الصورة كاملة كخلفية بدون قص أو زوم */}
+      {/* نسخة البيسي: الصورة كاملة كخلفية بدون قص أو زوم */}
       <img
-        ref={heroImageRef}
-        key={`bg-${slide.id}`}
+        ref={desktopImageRef}
+        key={`bg-desktop-${slide.id}`}
         src={slide.image}
         alt={activeProduct?.name ?? slide.headline}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-        className="absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
+        className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
       />
 
-      {/* تظليل خفيف غير فـ الجناب باش تبان الكتابة مزيان، والوسط كيبقى صافي */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
+      {/* تظليل خفيف غير فـ الجناب فـ البيسي */}
+      <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
+      <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
 
       {/* المحتوى الرئيسي */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-4">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-5 lg:gap-4">
+          {/* نسخة التيليفون: الصورة كتبان هي الأولى فوق كلشي وواضحة */}
+          <div className="lg:hidden relative w-full h-[250px] sm:h-[320px] flex items-center justify-center rounded-2xl overflow-hidden bg-black/20">
+            <img
+              ref={mobileImageRef}
+              key={`bg-mobile-${slide.id}`}
+              src={slide.image}
+              alt={activeProduct?.name ?? slide.headline}
+              onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+              className="w-full h-full object-contain object-center cursor-pointer"
+            />
+          </div>
+
           {/* العمود الأيسر: الاسم، النوتات، الثمن */}
           <div
             key={`info-${slide.id}`}
-            className="w-full lg:w-[340px] space-y-4 sm:space-y-5 text-center lg:text-left"
+            className="w-full lg:w-[340px] space-y-3 sm:space-y-4 lg:space-y-5 text-center lg:text-left"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/35 border border-[#C5A059]/45 backdrop-blur-md">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/35 border border-[#C5A059]/45 backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-[#D9BD7F]" strokeWidth={1.6} />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D9BD7F]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D9BD7F]">
                 {slide.eyebrow}
               </span>
             </div>
@@ -281,23 +293,23 @@ export function HeroCarousel() {
               ))}
             </div>
 
-            <div className="pt-1">
+            <div className="pt-0.5">
               <span className="text-[10px] uppercase tracking-[0.2em] text-white/70 block">
                 À partir de
               </span>
-              <span className="font-serif text-4xl sm:text-5xl font-bold text-[#D9BD7F] tabular-nums drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
-                {theme.decantPrice} <span className="text-xl">MAD</span>
+              <span className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#D9BD7F] tabular-nums drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
+                {theme.decantPrice} <span className="text-lg lg:text-xl">MAD</span>
               </span>
             </div>
           </div>
 
-          {/* فراغ فـ الوسط باش تبان القرعة والمكونات ديالها كاملين */}
+          {/* فراغ فـ الوسط فـ البيسي باش تبان القرعة والمكونات ديالها كاملين */}
           <div className="hidden lg:block flex-1" aria-hidden="true" />
 
           {/* العمود الأيمن: اختيار الحجم 100ml / 10ml */}
-          <div className="w-full max-w-[330px] rounded-3xl bg-black/40 backdrop-blur-xl border border-white/15 p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.55)] space-y-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h2 className="font-serif text-lg uppercase tracking-[0.14em] text-white">
+          <div className="w-full max-w-[360px] lg:max-w-[330px] rounded-3xl bg-black/40 backdrop-blur-xl border border-white/15 p-4 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.55)] space-y-4 sm:space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5 sm:pb-3">
+              <h2 className="font-serif text-base sm:text-lg uppercase tracking-[0.14em] text-white">
                 Choisissez le format
               </h2>
               <span className="text-[10px] uppercase tracking-widest text-[#D9BD7F] font-semibold">
@@ -407,7 +419,7 @@ export function HeroCarousel() {
       </div>
 
       {/* شريط الدوائر للتبديل بين العطور */}
-      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-6 flex items-center justify-center gap-3 sm:gap-4">
+      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-5 lg:pt-6 flex items-center justify-center gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={prevSlide}
@@ -417,7 +429,7 @@ export function HeroCarousel() {
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {HERO_SLIDES.map((s, idx) => {
             const isActive = idx === current;
             return (
@@ -428,8 +440,8 @@ export function HeroCarousel() {
                 aria-label={s.headline}
                 className={`relative rounded-full overflow-hidden border-2 transition-all duration-500 cursor-pointer ${
                   isActive
-                    ? "w-14 h-14 sm:w-16 sm:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.65)]"
-                    : "w-10 h-10 sm:w-11 sm:h-11 border-white/30 opacity-70 hover:opacity-100 hover:scale-105"
+                    ? "w-12 h-12 sm:w-16 sm:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.65)]"
+                    : "w-9 h-9 sm:w-11 sm:h-11 border-white/30 opacity-70 hover:opacity-100 hover:scale-105"
                 }`}
               >
                 <img

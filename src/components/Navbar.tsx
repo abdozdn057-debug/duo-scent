@@ -137,7 +137,7 @@ export function Navbar() {
               <strong className="text-[#D9BD7F] font-semibold">
                 LIVRAISON GRATUITE DÈS 400 MAD (د.م.)
               </strong>{" "}
-              • Décants 10ml dès 50 MAD • Paiement à la livraison
+- Décants 10ml dès 50 MAD • Paiement à la livraison
             </span>
           </div>
 
@@ -577,13 +577,12 @@ export function Navbar() {
               )}
             </button>
 
-           {/* Cart Drawer Trigger */}
+            {/* Cart Drawer Trigger */}
             <button
               id="cart-icon"
               type="button"
               onClick={() => setIsCartOpen(true)}
               className="group flex items-center gap-2.5 pl-3 pr-3.5 py-2 rounded-full bg-gradient-to-r from-[#C5A059]/15 to-[#C5A059]/25 hover:from-[#C5A059]/25 hover:to-[#C5A059]/35 border border-[#C5A059]/45 transition-all cursor-pointer"
-            >
             >
               <div className="relative">
                 <ShoppingBag

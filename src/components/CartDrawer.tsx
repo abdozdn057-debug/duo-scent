@@ -31,8 +31,10 @@ function getCartItemImage(product: {
   if (!isDecant) return product.imagePrimary;
 
   const baseSlug = product.slug
-    .replace(/-(decant|10ml)(-10ml|-decant)?$/i, "")
-    .toLowerCase();
+    .toLowerCase()
+    .split(/::|__|\/|#/)[0]
+    .replace(/(-|_)*(decant|10-?ml|10).*$/i, "")
+    .replace(/-+$/, "");
 
   return `/images/decants/${baseSlug}.jpg`;
 }

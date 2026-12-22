@@ -23,6 +23,7 @@ const SLIDE_THEMES: Record<
     notes: string[];
     decantPrice: number;
     bottlePng: string;
+    decantPng: string;
   }
 > = {
   "slide-urban-man": {
@@ -31,6 +32,7 @@ const SLIDE_THEMES: Record<
     notes: ["Bergamote", "Lavande", "Ambroxan"],
     decantPrice: 55,
     bottlePng: "/images/products/urban-man-bottle.png",
+    decantPng: "/images/decants/urban-man-elixir.png",
   },
   "slide-musamam-black": {
     bgFallback: "bg-[#0D0E10]",
@@ -38,6 +40,7 @@ const SLIDE_THEMES: Record<
     notes: ["Lavande", "Fève Tonka", "Cèdre"],
     decantPrice: 65,
     bottlePng: "/images/products/musamam-black-bottle.png",
+    decantPng: "/images/decants/musamam-black-intense.png",
   },
   "slide-prohibit-rouge": {
     bgFallback: "bg-[#160508]",
@@ -45,6 +48,7 @@ const SLIDE_THEMES: Record<
     notes: ["Tubéreuse", "Fleur d'oranger", "Patchouli"],
     decantPrice: 45,
     bottlePng: "/images/products/prohibit-rouge-bottle.png",
+    decantPng: "/images/decants/prohibit-rouge.png",
   },
   "slide-proud-of-you": {
     bgFallback: "bg-[#190D06]",
@@ -52,6 +56,7 @@ const SLIDE_THEMES: Record<
     notes: ["Châtaigne", "Vanille", "Ambre"],
     decantPrice: 45,
     bottlePng: "/images/products/proud-of-you-bottle.png",
+    decantPng: "/images/decants/proud-of-you-intense.png",
   },
 };
 
@@ -61,6 +66,7 @@ const DEFAULT_THEME = {
   notes: ["Boisé", "Ambré", "Intense"],
   decantPrice: 55,
   bottlePng: "",
+  decantPng: "",
 };
 
 export function HeroCarousel() {
@@ -82,12 +88,16 @@ export function HeroCarousel() {
     []
   );
 
-  // تحميل مسبق لتصاور القرعي باش يتهزو من الضربة اللولة بلا تأخير
+  // تحميل مسبق لتصاور القرعي الكبار والـ 10ml باش يتهزو من الضربة اللولة بلا تأخير
   useEffect(() => {
     Object.values(SLIDE_THEMES).forEach((t) => {
       if (t.bottlePng) {
-        const preload = new Image();
-        preload.src = t.bottlePng;
+        const preloadBottle = new Image();
+        preloadBottle.src = t.bottlePng;
+      }
+      if (t.decantPng) {
+        const preloadDecant = new Image();
+        preloadDecant.src = t.decantPng;
       }
     });
   }, []);
@@ -117,10 +127,12 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
-  // أنيماسيون العرض البطيء: كتسنى التصويرة توجد عاد كتهز وتمشي نيشان للباني
+  // أنيماسيون العرض البطيء: كتهز 100ml أو 10ml حسب الاختيار ديال الكليان
   const triggerFlyToCart = (
-    bottleSrc: string,
-    fallbackSrc: string,
+    primarySrc: string,
+    secondaryFallbackSrc: string,
+    finalFallbackSrc: string,
+    isDecant: boolean,
     onStarted?: () => void
   ) => {
     const isDesktop = window.innerWidth >= 1024;
@@ -145,8 +157,20 @@ export function HeroCarousel() {
           height: 32,
         };
 
-    const bottleWidth = isDesktop ? 210 : 125;
-    const bottleHeight = isDesktop ? 280 : 165;
+    const bottleWidth = isDecant
+      ? isDesktop
+        ? 110
+        : 78
+      : isDesktop
+      ? 210
+      : 125;
+    const bottleHeight = isDecant
+      ? isDesktop
+        ? 220
+        : 155
+      : isDesktop
+      ? 280
+      : 165;
 
     const startX = startRect.left + startRect.width / 2 - bottleWidth / 2;
     const startY = startRect.top + startRect.height / 2 - bottleHeight / 2;
@@ -234,16 +258,29 @@ export function HeroCarousel() {
       };
     };
 
+    let fallbackStep = 0;
     img.onload = startAnimation;
     img.onerror = () => {
-      if (img.src !== fallbackSrc) {
-        img.src = fallbackSrc;
+      if (
+        fallbackStep === 0 &&
+        secondaryFallbackSrc &&
+        img.src !== secondaryFallbackSrc
+      ) {
+        fallbackStep = 1;
+        img.src = secondaryFallbackSrc;
+      } else if (
+        fallbackStep <= 1 &&
+        finalFallbackSrc &&
+        img.src !== finalFallbackSrc
+      ) {
+        fallbackStep = 2;
+        img.src = finalFallbackSrc;
       } else {
         startAnimation();
       }
     };
 
-    img.src = bottleSrc || fallbackSrc;
+    img.src = primarySrc || secondaryFallbackSrc || finalFallbackSrc;
     if (img.complete && img.naturalWidth > 0) {
       startAnimation();
     }
@@ -251,11 +288,22 @@ export function HeroCarousel() {
 
   const handleAdd = () => {
     if (activeProduct) {
-      triggerFlyToCart(theme.bottlePng, slide.image, () => {
-        setTimeout(() => {
-          addToCart(activeProduct, qty, false);
-        }, 1500);
-      });
+      const isDecant = selectedSize === "10ml";
+      const primaryImg = isDecant
+        ? theme.decantPng || `/images/decants/${activeProduct.slug}.png`
+        : theme.bottlePng;
+
+      triggerFlyToCart(
+        primaryImg,
+        theme.bottlePng,
+        slide.image,
+        isDecant,
+        () => {
+          setTimeout(() => {
+            addToCart(activeProduct, qty, false);
+          }, 1500);
+        }
+      );
     } else {
       document
         .getElementById("catalogue")
@@ -425,76 +473,4 @@ export function HeroCarousel() {
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11px] lg:text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 active:scale-95 transition-all shadow-lg cursor-pointer"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                <span>{totalPrice} MAD</span>
-              </button>
-            </div>
-
-            {activeProduct && (
-              <a
-                href={buildProductWhatsAppUrl(
-                  `${activeProduct.name} (${selectedSize})`,
-                  totalPrice
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-2.5 rounded-full bg-[#25D366]/90 hover:bg-[#25D366] text-white text-[11px] lg:text-xs font-semibold uppercase tracking-[0.1em] lg:tracking-[0.12em] transition-colors"
-              >
-                <WhatsAppIcon className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                Commander sur WhatsApp
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* شريط الدوائر للتبديل بين العطور */}
-      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-10 pt-3 lg:pt-6 flex items-center justify-center gap-2 lg:gap-4">
-        <button
-          type="button"
-          onClick={prevSlide}
-          aria-label="Précédent"
-          className="w-8 h-8 lg:w-9 lg:h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-
-        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-          {HERO_SLIDES.map((s, idx) => {
-            const isActive = idx === current;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setCurrent(idx)}
-                aria-label={s.headline}
-                className={`relative rounded-full overflow-hidden border-2 transition-all duration-500 cursor-pointer ${
-                  isActive
-                    ? "w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.65)]"
-                    : "w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11 border-white/30 opacity-70 hover:opacity-100 hover:scale-105"
-                }`}
-              >
-                <img
-                  src={s.image}
-                  alt={s.headline}
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={nextSlide}
-          aria-label="Suivant"
-          className="w-8 h-8 lg:w-9 lg:h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-    </section>
-  );
-}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11

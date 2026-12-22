@@ -88,7 +88,7 @@ export function HeroCarousel() {
     []
   );
 
-  // تحميل مسبق لتصاور القرعي الكبار والـ 10ml باش يتهزو من الضربة اللولة بلا تأخير
+  // تحميل مسبق لتصاور القرعي الكبار والـ 10ml باش يتهزو من أول كليك
   useEffect(() => {
     Object.values(SLIDE_THEMES).forEach((t) => {
       if (t.bottlePng) {
@@ -127,7 +127,7 @@ export function HeroCarousel() {
       : theme.decantPrice;
   const totalPrice = unitPrice * qty;
 
-  // أنيماسيون العرض البطيء: كتهز 100ml أو 10ml حسب الاختيار ديال الكليان
+  // أنيماسيون العرض البطيء: كتهز 100ml أو 10ml حسب الاختيار
   const triggerFlyToCart = (
     primarySrc: string,
     secondaryFallbackSrc: string,
@@ -317,7 +317,7 @@ export function HeroCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* نسخة التيليفون: خارج أي padding باش تشد العرض كامل 100% من الحافة للحافة */}
+      {/* نسخة التيليفون */}
       <div className="lg:hidden relative w-full aspect-[16/9] overflow-hidden">
         <img
           ref={mobileImageRef}
@@ -329,7 +329,7 @@ export function HeroCarousel() {
         />
       </div>
 
-      {/* نسخة البيسي: الصورة كاملة كخلفية بدون قص أو زوم */}
+      {/* نسخة البيسي */}
       <img
         ref={desktopImageRef}
         key={`bg-desktop-${slide.id}`}
@@ -352,7 +352,10 @@ export function HeroCarousel() {
             className="w-full lg:w-[340px] space-y-1.5 sm:space-y-3 lg:space-y-5 text-center lg:text-left"
           >
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 lg:px-3.5 lg:py-1 rounded-full bg-black/35 border border-[#C5A059]/45 backdrop-blur-md">
-              <Sparkles className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-[#D9BD7F]" strokeWidth={1.6} />
+              <Sparkles
+                className="w-3 h-3 lg:w-3.5 lg:h-3.5 text-[#D9BD7F]"
+                strokeWidth={1.6}
+              />
               <span className="text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.16em] lg:tracking-[0.2em] text-[#D9BD7F]">
                 {slide.eyebrow}
               </span>
@@ -378,12 +381,13 @@ export function HeroCarousel() {
                 À partir de
               </span>
               <span className="font-serif text-2xl sm:text-3xl lg:text-5xl font-bold text-[#D9BD7F] tabular-nums drop-shadow-[0_4px_18px_rgba(0,0,0,0.7)]">
-                {theme.decantPrice} <span className="text-sm lg:text-xl">MAD</span>
+                {theme.decantPrice}{" "}
+                <span className="text-sm lg:text-xl">MAD</span>
               </span>
             </div>
           </div>
 
-          {/* فراغ فـ الوسط فـ البيسي باش تبان القرعة والمكونات ديالها كاملين */}
+          {/* فراغ فـ الوسط فـ البيسي */}
           <div className="hidden lg:block flex-1" aria-hidden="true" />
 
           {/* العمود الأيمن: اختيار الحجم 100ml / 10ml */}
@@ -409,7 +413,9 @@ export function HeroCarousel() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs lg:text-sm font-bold">100 ml</span>
-                  {selectedSize === "100ml" && <Check className="w-3.5 h-3.5 lg:w-4 lg:h-4" />}
+                  {selectedSize === "100ml" && (
+                    <Check className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                  )}
                 </div>
                 <span
                   className={`text-[10px] lg:text-[11px] block mt-0.5 ${
@@ -433,7 +439,9 @@ export function HeroCarousel() {
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs lg:text-sm font-bold">10 ml</span>
-                  {selectedSize === "10ml" && <Check className="w-3.5 h-3.5 lg:w-4 lg:h-4" />}
+                  {selectedSize === "10ml" && (
+                    <Check className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                  )}
                 </div>
                 <span
                   className={`text-[10px] lg:text-[11px] block mt-0.5 ${
@@ -473,8 +481,76 @@ export function HeroCarousel() {
               <button
                 type="button"
                 onClick={handleAdd}
-               className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11px] lg:text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 active:scale-95 transition-all shadow-lg cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11px] lg:text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 active:scale-95 transition-all shadow-lg cursor-pointer"
               >
                 <ShoppingBag className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                 <span>{totalPrice} MAD</span>
               </button>
+            </div>
+
+            {activeProduct && (
+              <a
+                href={buildProductWhatsAppUrl(
+                  `${activeProduct.name} (${selectedSize})`,
+                  totalPrice
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-2.5 rounded-full bg-[#25D366]/90 hover:bg-[#25D366] text-white text-[11px] lg:text-xs font-semibold uppercase tracking-[0.1em] lg:tracking-[0.12em] transition-colors"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                Commander sur WhatsApp
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* شريط الدوائر للتبديل بين العطور */}
+      <div className="relative z-30 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-10 pt-3 lg:pt-6 flex items-center justify-center gap-2 lg:gap-4">
+        <button
+          type="button"
+          onClick={prevSlide}
+          aria-label="Précédent"
+          className="w-8 h-8 lg:w-9 lg:h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3">
+          {HERO_SLIDES.map((s, idx) => {
+            const isActive = idx === current;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setCurrent(idx)}
+                aria-label={s.headline}
+                className={`relative rounded-full overflow-hidden border-2 transition-all duration-500 cursor-pointer ${
+                  isActive
+                    ? "w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 border-[#C5A059] scale-110 shadow-[0_0_25px_rgba(197,160,89,0.65)]"
+                    : "w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11 border-white/30 opacity-70 hover:opacity-100 hover:scale-105"
+                }`}
+              >
+                <img
+                  src={s.image}
+                  alt={s.headline}
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={nextSlide}
+          aria-label="Suivant"
+          className="w-8 h-8 lg:w-9 lg:h-9 rounded-full border border-white/25 bg-black/40 backdrop-blur-md hover:bg-[#C5A059] hover:text-[#0F0F0F] text-white flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </section>
+  );
+}

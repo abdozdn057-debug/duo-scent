@@ -293,6 +293,17 @@ export function HeroCarousel() {
         ? theme.decantPng || `/images/decants/${activeProduct.slug}.png`
         : theme.bottlePng;
 
+      const productToAdd = isDecant
+        ? {
+            ...activeProduct,
+            slug: `${activeProduct.slug}-decant-10ml`,
+            name: `${activeProduct.name} — Décant 10 ml`,
+            volumeMl: 10,
+            priceMad: theme.decantPrice,
+            imagePrimary: `/images/decants/${activeProduct.slug}.png`,
+          }
+        : activeProduct;
+
       triggerFlyToCart(
         primaryImg,
         theme.bottlePng,
@@ -300,7 +311,7 @@ export function HeroCarousel() {
         isDecant,
         () => {
           setTimeout(() => {
-            addToCart(activeProduct, qty, false);
+            addToCart(productToAdd, qty, false);
           }, 1500);
         }
       );

@@ -20,6 +20,23 @@ import {
 } from "@/lib/catalog-data";
 import { WhatsAppIcon } from "./icons";
 
+function getCartItemImage(product: {
+  slug: string;
+  volumeMl: number;
+  name: string;
+  imagePrimary: string;
+}) {
+  const isDecant =
+    product.volumeMl === 10 || /décant|decant|10\s*ml/i.test(product.name);
+  if (!isDecant) return product.imagePrimary;
+
+  const baseSlug = product.slug
+    .replace(/-(decant|10ml)(-10ml|-decant)?$/i, "")
+    .toLowerCase();
+
+  return `/images/decants/${baseSlug}.jpg`;
+}
+
 export function CartDrawer() {
   const {
     products,
@@ -150,77 +167,96 @@ export function CartDrawer() {
             </div>
           ) : (
             <>
-              {cart.map(({ product, quantity }) => (
-                <div
-                  key={product.slug}
-                  className="flex gap-3.5 p-3.5 rounded-xl bg-white border border-[#0F0F0F]/10 shadow-xs"
-                >
-                  <ProductImage
-                    src={product.imagePrimary}
-                    alt={product.name}
-                    className="w-20 h-24 object-cover rounded-lg bg-[#F1F1F1] shrink-0"
-                  />
-                  <div className="flex-1 min-w-0 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-[10px] uppercase tracking-wider text-[#9F7D3A] font-semibold">
-                            {product.brand}
-                          </p>
-                          <h4 className="font-serif text-base font-semibold text-[#0F0F0F] leading-snug line-clamp-1">
-                            {product.name}
-                          </h4>
+              {cart.map(({ product, quantity }) => {
+                const isDecant =
+                  product.volumeMl === 10 ||
+                  /décant|decant|10\s*ml/i.test(product.name);
+                const itemImage = getCartItemImage(product);
+
+                return (
+                  <div
+                    key={product.slug}
+                    className="flex gap-3.5 p-3.5 rounded-xl bg-white border border-[#0F0F0F]/10 shadow-xs"
+                  >
+                    {isDecant ? (
+                      <img
+                        src={itemImage}
+                        alt={product.name}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = product.imagePrimary;
+                        }}
+                        className="w-20 h-24 object-contain rounded-lg bg-white shrink-0"
+                      />
+                    ) : (
+                      <ProductImage
+                        src={product.imagePrimary}
+                        alt={product.name}
+                        className="w-20 h-24 object-cover rounded-lg bg-[#F1F1F1] shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wider text-[#9F7D3A] font-semibold">
+                              {product.brand}
+                            </p>
+                            <h4 className="font-serif text-base font-semibold text-[#0F0F0F] leading-snug line-clamp-1">
+                              {product.name}
+                            </h4>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(product.slug)}
+                            aria-label="Supprimer"
+                            className="text-[#8C867E] hover:text-red-600 transition-colors p-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(product.slug)}
-                          aria-label="Supprimer"
-                          className="text-[#8C867E] hover:text-red-600 transition-colors p-1 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                      <p className="text-[11px] text-[#6E6962]">
-                        {product.volumeMl} ml • {product.concentration}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-2.5">
-                      <div className="inline-flex items-center rounded-lg border border-[#0F0F0F]/15 bg-[#F8F8F8]">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(product.slug, quantity - 1)
-                          }
-                          aria-label="Moins"
-                          className="px-2.5 py-1 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
-                        >
-                          <Minus className="w-3 h-3" />
-                        </button>
-                        <span className="px-2.5 text-xs font-bold tabular-nums">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateQuantity(product.slug, quantity + 1)
-                          }
-                          aria-label="Plus"
-                          className="px-2.5 py-1 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
+                        <p className="text-[11px] text-[#6E6962]">
+                          {product.volumeMl} ml • {product.concentration}
+                        </p>
                       </div>
 
-                      <div className="text-right tabular-nums">
-                        <span className="text-sm font-bold text-[#0F0F0F]">
-                          {product.priceMad * quantity} MAD
-                        </span>
+                      <div className="flex items-center justify-between mt-2.5">
+                        <div className="inline-flex items-center rounded-lg border border-[#0F0F0F]/15 bg-[#F8F8F8]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(product.slug, quantity - 1)
+                            }
+                            aria-label="Moins"
+                            className="px-2.5 py-1 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
+                          >
+                            <Minus className="w-3 h-3" />
+                          </button>
+                          <span className="px-2.5 text-xs font-bold tabular-nums">
+                            {quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateQuantity(product.slug, quantity + 1)
+                            }
+                            aria-label="Plus"
+                            className="px-2.5 py-1 text-[#0F0F0F] hover:text-[#9F7D3A] cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        </div>
+
+                        <div className="text-right tabular-nums">
+                          <span className="text-sm font-bold text-[#0F0F0F]">
+                            {product.priceMad * quantity} MAD
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {/* Smart Free-Shipping Upsell Card */}
               {upsellCandidate && (

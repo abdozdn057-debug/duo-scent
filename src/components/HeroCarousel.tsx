@@ -473,4 +473,8 @@ export function HeroCarousel() {
               <button
                 type="button"
                 onClick={handleAdd}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11
+               className="flex-1 inline-flex items-center justify-center gap-1.5 lg:gap-2 py-2 lg:py-3 px-3 lg:px-4 rounded-full bg-brushed-gold text-[#0F0F0F] text-[11px] lg:text-xs font-bold uppercase tracking-[0.12em] hover:-translate-y-0.5 active:scale-95 transition-all shadow-lg cursor-pointer"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                <span>{totalPrice} MAD</span>
+              </button>

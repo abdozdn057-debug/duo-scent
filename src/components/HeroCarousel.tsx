@@ -14,7 +14,6 @@ import { HERO_SLIDES, buildProductWhatsAppUrl } from "@/lib/catalog-data";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/db/schema";
 import { WhatsAppIcon } from "./icons";
-import { PerfumeStage3D } from "./Scene3D";
 
 const SLIDE_THEMES: Record<
   string,
@@ -25,6 +24,7 @@ const SLIDE_THEMES: Record<
     decantPrice: number;
     bottlePng: string;
     decantPng: string;
+    video360: string;
   }
 > = {
   "slide-urban-man": {
@@ -34,6 +34,7 @@ const SLIDE_THEMES: Record<
     decantPrice: 55,
     bottlePng: "/images/products/urban-man-bottle.png",
     decantPng: "/images/decants/urban-man-elixir.png",
+    video360: "/videos/urban-man-360.mp4",
   },
   "slide-musamam-black": {
     bgFallback: "bg-[#0D0E10]",
@@ -42,6 +43,7 @@ const SLIDE_THEMES: Record<
     decantPrice: 65,
     bottlePng: "/images/products/musamam-black-bottle.png",
     decantPng: "/images/decants/musamam-black-intense.png",
+    video360: "/videos/musamam-black-360.mp4",
   },
   "slide-prohibit-rouge": {
     bgFallback: "bg-[#160508]",
@@ -50,6 +52,7 @@ const SLIDE_THEMES: Record<
     decantPrice: 45,
     bottlePng: "/images/products/prohibit-rouge-bottle.png",
     decantPng: "/images/decants/prohibit-rouge.png",
+    video360: "/videos/prohibit-rouge-360.mp4",
   },
   "slide-proud-of-you": {
     bgFallback: "bg-[#190D06]",
@@ -58,6 +61,7 @@ const SLIDE_THEMES: Record<
     decantPrice: 45,
     bottlePng: "/images/products/proud-of-you-bottle.png",
     decantPng: "/images/decants/proud-of-you-intense.png",
+    video360: "/videos/proud-of-you-360.mp4",
   },
 };
 
@@ -68,6 +72,7 @@ const DEFAULT_THEME = {
   decantPrice: 55,
   bottlePng: "",
   decantPng: "",
+  video360: "",
 };
 
 export function HeroCarousel() {
@@ -77,8 +82,8 @@ export function HeroCarousel() {
   const [selectedSize, setSelectedSize] = useState<"100ml" | "10ml">("100ml");
   const [qty, setQty] = useState(1);
 
-  const desktopImageRef = useRef<HTMLImageElement | null>(null);
-  const mobileImageRef = useRef<HTMLImageElement | null>(null);
+  const desktopMediaRef = useRef<HTMLDivElement | null>(null);
+  const mobileMediaRef = useRef<HTMLDivElement | null>(null);
 
   const nextSlide = useCallback(
     () => setCurrent((p) => (p + 1) % HERO_SLIDES.length),
@@ -105,7 +110,7 @@ export function HeroCarousel() {
 
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(nextSlide, 6500);
+    const t = setInterval(nextSlide, 8500);
     return () => clearInterval(t);
   }, [paused, nextSlide]);
 
@@ -137,7 +142,7 @@ export function HeroCarousel() {
     onStarted?: () => void
   ) => {
     const isDesktop = window.innerWidth >= 1024;
-    const startEl = isDesktop ? desktopImageRef.current : mobileImageRef.current;
+    const startEl = isDesktop ? desktopMediaRef.current : mobileMediaRef.current;
     if (!startEl) {
       onStarted?.();
       return;
@@ -329,34 +334,59 @@ export function HeroCarousel() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* نسخة التيليفون */}
-      <div className="lg:hidden relative w-full aspect-[16/9] overflow-hidden">
-        <img
-          ref={mobileImageRef}
-          key={`bg-mobile-${slide.id}`}
-          src={slide.image}
-          alt={activeProduct?.name ?? slide.headline}
-          onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-          className="w-full h-full object-cover object-center block cursor-pointer"
-        />
+      {/* نسخة التيليفون: فيديو 360° */}
+      <div
+        ref={mobileMediaRef}
+        onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+        className="lg:hidden relative w-full aspect-[16/9] overflow-hidden cursor-pointer"
+      >
+        {theme.video360 ? (
+          <video
+            key={`vid-mobile-${slide.id}`}
+            src={theme.video360}
+            poster={slide.image}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover object-center block"
+          />
+        ) : (
+          <img
+            key={`bg-mobile-${slide.id}`}
+            src={slide.image}
+            alt={activeProduct?.name ?? slide.headline}
+            className="w-full h-full object-cover object-center block"
+          />
+        )}
       </div>
 
-      {/* نسخة البيسي — عرض سينمائي 3D خفيف (CSS perspective فقط، مع fallback عادي) */}
-      <PerfumeStage3D
-        className="hidden lg:block absolute inset-0"
-        intensity={4}
-        autoAmplitude={5}
-        lighting="subtle"
+      {/* نسخة البيسي: فيديو 360° */}
+      <div
+        ref={desktopMediaRef}
+        onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+        className="hidden lg:block absolute inset-0 w-full h-full cursor-pointer"
       >
-        <img
-          ref={desktopImageRef}
-          key={`bg-desktop-${slide.id}`}
-          src={slide.image}
-          alt={activeProduct?.name ?? slide.headline}
-          onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-          className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer z-10"
-        />
-      </PerfumeStage3D>
+        {theme.video360 ? (
+          <video
+            key={`vid-desktop-${slide.id}`}
+            src={theme.video360}
+            poster={slide.image}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-contain object-center transition-all duration-700 ease-out"
+          />
+        ) : (
+          <img
+            key={`bg-desktop-${slide.id}`}
+            src={slide.image}
+            alt={activeProduct?.name ?? slide.headline}
+            className="w-full h-full object-contain object-center transition-all duration-700 ease-out"
+          />
+        )}
+      </div>
 
       {/* تظليل خفيف غير فـ الجناب فـ البيسي */}
       <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />

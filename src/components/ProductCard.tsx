@@ -8,7 +8,6 @@ import { useStore } from "@/context/StoreContext";
 import { buildProductWhatsAppUrl, getPerfumeInsight } from "@/lib/catalog-data";
 import { WhatsAppIcon } from "./icons";
 import { InspiredByBadge } from "./PerfumeInsights";
-import { PerfumeStage3D } from "./Scene3D";
 
 export function ProductCard({ product }: { product: Product }) {
   const {
@@ -33,27 +32,19 @@ export function ProductCard({ product }: { product: Product }) {
         }`}
         onClick={() => setQuickViewProduct(product)}
       >
-        {/* Scene 3D خفيف: دوران بطيء + ميلان مع الماوس + إضاءة ناعمة (يتعطل فـ mobile / reduced-motion) */}
-        <PerfumeStage3D
-          className="absolute inset-0"
-          intensity={6}
-          autoAmplitude={4}
-          lighting="studio"
-        >
-          <ProductImage
-            src={product.imagePrimary}
-            alt={`${product.name} – ${product.brand}`}
-            loading="lazy"
-            className="w-full h-full object-cover object-center"
-          />
-          <ProductImage
-            src={product.imageSecondary}
-            alt={`${product.name} – vue détaillée`}
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-        </PerfumeStage3D>
+        <ProductImage
+          src={product.imagePrimary}
+          alt={`${product.name} – ${product.brand}`}
+          loading="lazy"
+          className="w-full h-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-0"
+        />
+        <ProductImage
+          src={product.imageSecondary}
+          alt={`${product.name} – vue détaillée`}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-100 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">

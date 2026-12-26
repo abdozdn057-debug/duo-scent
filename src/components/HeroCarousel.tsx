@@ -14,6 +14,7 @@ import { HERO_SLIDES, buildProductWhatsAppUrl } from "@/lib/catalog-data";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/db/schema";
 import { WhatsAppIcon } from "./icons";
+import { PerfumeStage3D } from "./Scene3D";
 
 const SLIDE_THEMES: Record<
   string,
@@ -340,15 +341,22 @@ export function HeroCarousel() {
         />
       </div>
 
-      {/* نسخة البيسي */}
-      <img
-        ref={desktopImageRef}
-        key={`bg-desktop-${slide.id}`}
-        src={slide.image}
-        alt={activeProduct?.name ?? slide.headline}
-        onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-        className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
-      />
+      {/* نسخة البيسي — عرض سينمائي 3D خفيف (CSS perspective فقط، مع fallback عادي) */}
+      <PerfumeStage3D
+        className="hidden lg:block absolute inset-0"
+        intensity={4}
+        autoAmplitude={5}
+        lighting="subtle"
+      >
+        <img
+          ref={desktopImageRef}
+          key={`bg-desktop-${slide.id}`}
+          src={slide.image}
+          alt={activeProduct?.name ?? slide.headline}
+          onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
+          className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
+        />
+      </PerfumeStage3D>
 
       {/* تظليل خفيف غير فـ الجناب فـ البيسي */}
       <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />

@@ -23,11 +23,11 @@ interface Scene3DProps {
  *   so touch scrolling is never hijacked).
  * - Soft studio lighting (specular highlight + vignette) and a depth shadow
  *   under the floating card.
- * - Fully disabled (plain image fallback) when:
- *     • `prefers-reduced-motion: reduce` is set, or
- *     • viewport < 768px (mobile perf), or
- *     • the card is off-screen / the tab is hidden (rAF paused via
- *       IntersectionObserver — dozens of grid cards cost ~nothing when idle).
+ * - Plain-image fallback only when `prefers-reduced-motion: reduce` is set.
+ *   Mobile and desktop get the exact same behaviour/ratios — no bottle ever
+ *   changes size (rotation only, zero scaling of the card).
+ * - rAF paused while the card is off-screen or the tab is hidden
+ *   (IntersectionObserver), so grid cards cost ~nothing when idle.
  *
  * No data, links, names or cart logic is touched — this is a pure visual wrapper.
  */
@@ -46,19 +46,14 @@ export function PerfumeStage3D({
   const stateRef = useRef({ rx: 0, ry: 0 });
   const rafRef = useRef<number | null>(null);
 
-  // Enable only on desktop-width viewports that have not asked for reduced motion.
+  // Disable entirely (plain-image fallback) only if the user asked for
+  // reduced motion. Mobile keeps the same 3D treatment as desktop.
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobileQuery = window.matchMedia("(max-width: 767px)");
-    const update = () =>
-      setEnabled(!motionQuery.matches && !mobileQuery.matches);
+    const update = () => setEnabled(!motionQuery.matches);
     update();
     motionQuery.addEventListener("change", update);
-    mobileQuery.addEventListener("change", update);
-    return () => {
-      motionQuery.removeEventListener("change", update);
-      mobileQuery.removeEventListener("change", update);
-    };
+    return () => motionQuery.removeEventListener("change", update);
   }, []);
 
   // Single rAF loop: slow cinematic rotation + smooth pointer tilt.
@@ -91,7 +86,8 @@ export function PerfumeStage3D({
 
       s.ry += (targetY - s.ry) * 0.06;
       s.rx += (targetX - s.rx) * 0.06;
-      card.style.transform = `rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg) scale3d(1.03, 1.03, 1.03)`;
+      // Rotation only — NO scaling, so every card keeps the exact same size.
+      card.style.transform = `rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg)`;
     };
     rafRef.current = requestAnimationFrame(loop);
 
@@ -125,7 +121,10 @@ export function PerfumeStage3D({
   return (
     <div
       ref={stageRef}
-      className={`relative [perspective:1200px] ${className}`}
+      // NOTE: no positioning classes here — the caller fully controls the
+      // stage's size/position via `className` (e.g. "absolute inset-0"),
+      // so it can never shrink to auto-height and swallow the image.
+      className={`[perspective:1200px] ${className}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
@@ -135,10 +134,12 @@ export function PerfumeStage3D({
         className="pointer-events-none absolute inset-x-[6%] bottom-0 h-[16%] translate-y-[8%] bg-[radial-gradient(50%_100%_at_50%_100%,rgba(0,0,0,0.45),transparent_72%)] blur-md"
       />
 
+      {/* The rotating layer always fills the stage exactly — same box as the
+          plain fallback, so bottle sizes never change between cards. */}
       <div
         ref={cardRef}
-        className="relative h-full [transform-style:preserve-3d] will-change-transform"
-        style={{ transform: "rotateX(0deg) rotateY(0deg) scale3d(1.03, 1.03, 1.03)" }}
+        className="absolute inset-0 [transform-style:preserve-3d] will-change-transform"
+        style={{ transform: "rotateX(0deg) rotateY(0deg)" }}
       >
         {children}
 

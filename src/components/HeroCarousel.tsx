@@ -354,7 +354,7 @@ export function HeroCarousel() {
           src={slide.image}
           alt={activeProduct?.name ?? slide.headline}
           onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
-          className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer"
+          className="hidden lg:block absolute inset-0 w-full h-full object-contain object-center transition-all duration-700 ease-out cursor-pointer z-10"
         />
       </PerfumeStage3D>
 

@@ -44,13 +44,13 @@ export function ProductCard({ product }: { product: Product }) {
             src={product.imagePrimary}
             alt={`${product.name} – ${product.brand}`}
             loading="lazy"
-            className="w-full h-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-0"
+            className="w-full h-full object-cover object-center"
           />
           <ProductImage
             src={product.imageSecondary}
             alt={`${product.name} – vue détaillée`}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-100 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
           <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
         </PerfumeStage3D>

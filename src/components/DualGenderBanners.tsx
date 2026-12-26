@@ -29,7 +29,7 @@ export function DualGenderBanners() {
             }`}
           >
             <img
-              src="/images/pour-lui.jpg"
+              src="/images/products/pour-lui.jpg"
               alt="Collection Pour Lui – Duo Scent Maroc"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />

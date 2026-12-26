@@ -83,6 +83,8 @@ export function HeroCarousel() {
 
   const desktopMediaRef = useRef<HTMLDivElement | null>(null);
   const mobileMediaRef = useRef<HTMLDivElement | null>(null);
+  const desktopVideoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const mobileVideoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
 
   const nextSlide = useCallback(
     () => setCurrent((p) => (p + 1) % HERO_SLIDES.length),
@@ -107,9 +109,34 @@ export function HeroCarousel() {
     });
   }, []);
 
-  // مؤقت احتياطي: إلا كان السلايد بلا فيديو أو تعطل الفيديو، كيدوز بوحدو من بعد 8.5 ثواني
+  const slide = HERO_SLIDES[current];
+  const theme = SLIDE_THEMES[slide.id] ?? DEFAULT_THEME;
+
+  // تشغيل الفيديو الحالي من البداية وإيقاف الفيديوهات الأخرى
   useEffect(() => {
-    const t = setTimeout(nextSlide, 8500);
+    HERO_SLIDES.forEach((s, idx) => {
+      const dVid = desktopVideoRefs.current[s.id];
+      const mVid = mobileVideoRefs.current[s.id];
+
+      if (idx === current) {
+        if (dVid) {
+          dVid.currentTime = 0;
+          dVid.play().catch(() => {});
+        }
+        if (mVid) {
+          mVid.currentTime = 0;
+          mVid.play().catch(() => {});
+        }
+      } else {
+        if (dVid) dVid.pause();
+        if (mVid) mVid.pause();
+      }
+    });
+  }, [current]);
+
+  // مؤقت احتياطي طويل (15 ثانية) غير إلى شي فيديو ما بغاش يخدم أبداً
+  useEffect(() => {
+    const t = setTimeout(nextSlide, 15000);
     return () => clearTimeout(t);
   }, [current, nextSlide]);
 
@@ -117,9 +144,6 @@ export function HeroCarousel() {
     setQty(1);
     setSelectedSize("100ml");
   }, [current]);
-
-  const slide = HERO_SLIDES[current];
-  const theme = SLIDE_THEMES[slide.id] ?? DEFAULT_THEME;
 
   const featured = slide.featuredSlugs
     .map((s) => products.find((p) => p.slug === s))
@@ -331,63 +355,91 @@ export function HeroCarousel() {
     <section
       className={`relative w-full lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between pt-0 pb-4 sm:pb-6 lg:py-12 transition-colors duration-700`}
     >
-      {/* نسخة التيليفون: فيديو 360° كيدوز أوتوماتيكياً للسلايد اللي وراه فاش يسالي */}
+      {/* نسخة التيليفون: كل الفيديوهات محملين مسبقاً وكيبان غير الحالي */}
       <div
         ref={mobileMediaRef}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
         className="lg:hidden relative w-full aspect-[16/9] overflow-hidden cursor-pointer"
       >
-        {theme.video360 ? (
-          <video
-            key={`vid-mobile-${slide.id}`}
-            src={theme.video360}
-            poster={slide.image}
-            autoPlay
-            muted
-            playsInline
-            onEnded={nextSlide}
-            className="w-full h-full object-cover object-center block"
-          />
-        ) : (
-          <img
-            key={`bg-mobile-${slide.id}`}
-            src={slide.image}
-            alt={activeProduct?.name ?? slide.headline}
-            className="w-full h-full object-cover object-center block"
-          />
-        )}
+        {HERO_SLIDES.map((s, idx) => {
+          const sTheme = SLIDE_THEMES[s.id] ?? DEFAULT_THEME;
+          const isActive = idx === current;
+          return sTheme.video360 ? (
+            <video
+              key={`vid-mobile-${s.id}`}
+              ref={(el) => {
+                mobileVideoRefs.current[s.id] = el;
+              }}
+              src={sTheme.video360}
+              poster={s.image}
+              preload="auto"
+              autoPlay={isActive}
+              muted
+              playsInline
+              onEnded={() => {
+                if (isActive) nextSlide();
+              }}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              }`}
+            />
+          ) : (
+            <img
+              key={`bg-mobile-${s.id}`}
+              src={s.image}
+              alt={s.headline}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              }`}
+            />
+          );
+        })}
       </div>
 
-      {/* نسخة البيسي: فيديو 360° كيدوز أوتوماتيكياً للسلايد اللي وراه فاش يسالي */}
+      {/* نسخة البيسي: كل الفيديوهات محملين مسبقاً وكيبان غير الحالي */}
       <div
         ref={desktopMediaRef}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
         className="hidden lg:block absolute inset-0 w-full h-full cursor-pointer"
       >
-        {theme.video360 ? (
-          <video
-            key={`vid-desktop-${slide.id}`}
-            src={theme.video360}
-            poster={slide.image}
-            autoPlay
-            muted
-            playsInline
-            onEnded={nextSlide}
-            className="w-full h-full object-contain object-center transition-all duration-700 ease-out"
-          />
-        ) : (
-          <img
-            key={`bg-desktop-${slide.id}`}
-            src={slide.image}
-            alt={activeProduct?.name ?? slide.headline}
-            className="w-full h-full object-contain object-center transition-all duration-700 ease-out"
-          />
-        )}
+        {HERO_SLIDES.map((s, idx) => {
+          const sTheme = SLIDE_THEMES[s.id] ?? DEFAULT_THEME;
+          const isActive = idx === current;
+          return sTheme.video360 ? (
+            <video
+              key={`vid-desktop-${s.id}`}
+              ref={(el) => {
+                desktopVideoRefs.current[s.id] = el;
+              }}
+              src={sTheme.video360}
+              poster={s.image}
+              preload="auto"
+              autoPlay={isActive}
+              muted
+              playsInline
+              onEnded={() => {
+                if (isActive) nextSlide();
+              }}
+              className={`absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-700 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              }`}
+            />
+          ) : (
+            <img
+              key={`bg-desktop-${s.id}`}
+              src={s.image}
+              alt={s.headline}
+              className={`absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-700 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              }`}
+            />
+          );
+        })}
       </div>
 
       {/* تظليل خفيف غير فـ الجناب فـ البيسي */}
-      <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
-      <div className="hidden lg:block pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
+      <div className="hidden lg:block pointer-events-none absolute inset-0 z-15 bg-gradient-to-r from-black/65 via-black/10 to-black/65" />
+      <div className="hidden lg:block pointer-events-none absolute inset-0 z-15 bg-gradient-to-t from-black/55 via-transparent to-black/30" />
 
       {/* المحتوى الرئيسي */}
       <div className="relative z-20 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-10 pt-3 lg:pt-0 my-auto">

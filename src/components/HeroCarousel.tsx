@@ -78,7 +78,6 @@ const DEFAULT_THEME = {
 export function HeroCarousel() {
   const { products, addToCart, setQuickViewProduct } = useStore();
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [selectedSize, setSelectedSize] = useState<"100ml" | "10ml">("100ml");
   const [qty, setQty] = useState(1);
 
@@ -108,11 +107,11 @@ export function HeroCarousel() {
     });
   }, []);
 
+  // مؤقت احتياطي: إلا كان السلايد بلا فيديو أو تعطل الفيديو، كيدوز بوحدو من بعد 8.5 ثواني
   useEffect(() => {
-    if (paused) return;
-    const t = setInterval(nextSlide, 8500);
-    return () => clearInterval(t);
-  }, [paused, nextSlide]);
+    const t = setTimeout(nextSlide, 8500);
+    return () => clearTimeout(t);
+  }, [current, nextSlide]);
 
   useEffect(() => {
     setQty(1);
@@ -331,10 +330,8 @@ export function HeroCarousel() {
   return (
     <section
       className={`relative w-full lg:h-[580px] ${theme.bgFallback} overflow-hidden select-none flex flex-col justify-between pt-0 pb-4 sm:pb-6 lg:py-12 transition-colors duration-700`}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
-      {/* نسخة التيليفون: فيديو 360° */}
+      {/* نسخة التيليفون: فيديو 360° كيدوز أوتوماتيكياً للسلايد اللي وراه فاش يسالي */}
       <div
         ref={mobileMediaRef}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
@@ -346,9 +343,9 @@ export function HeroCarousel() {
             src={theme.video360}
             poster={slide.image}
             autoPlay
-            loop
             muted
             playsInline
+            onEnded={nextSlide}
             className="w-full h-full object-cover object-center block"
           />
         ) : (
@@ -361,7 +358,7 @@ export function HeroCarousel() {
         )}
       </div>
 
-      {/* نسخة البيسي: فيديو 360° */}
+      {/* نسخة البيسي: فيديو 360° كيدوز أوتوماتيكياً للسلايد اللي وراه فاش يسالي */}
       <div
         ref={desktopMediaRef}
         onClick={() => activeProduct && setQuickViewProduct(activeProduct)}
@@ -373,9 +370,9 @@ export function HeroCarousel() {
             src={theme.video360}
             poster={slide.image}
             autoPlay
-            loop
             muted
             playsInline
+            onEnded={nextSlide}
             className="w-full h-full object-contain object-center transition-all duration-700 ease-out"
           />
         ) : (

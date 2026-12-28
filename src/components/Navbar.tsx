@@ -108,6 +108,18 @@ export function Navbar() {
     setIsMobileMenuOpen(false);
   };
 
+  const handlePromoClick = () => {
+    applyCatalogFilter({
+      gender: "all",
+      brand: "all",
+      note: "all",
+      tab: "promo",
+      search: "",
+      scrollToGrid: true,
+    });
+    setIsMobileMenuOpen(false);
+  };
+
   const handleDecantsClick = () => {
     applyCatalogFilter({
       gender: "all",
@@ -205,7 +217,6 @@ export function Navbar() {
               onClick={handleNavHome}
               className="group flex items-center gap-3 text-left cursor-pointer"
             >
-              {/* Custom Twin-Flacon Geometric Gold Emblem */}
               <div className="w-10 h-10 rounded-full border border-[#C5A059]/50 bg-gradient-to-br from-[#1C1812] to-[#0F0F0F] flex items-center justify-center shadow-[0_0_20px_rgba(197,160,89,0.18)] group-hover:border-[#D9BD7F] transition-all">
                 <svg
                   viewBox="0 0 36 36"
@@ -310,6 +321,15 @@ export function Navbar() {
               Unisex
             </button>
 
+            {/* NEW: -33% Promo Link on Desktop */}
+            <button
+              type="button"
+              onClick={handlePromoClick}
+              className="py-2 text-[#EF4444] hover:text-[#F87171] font-semibold transition-colors cursor-pointer"
+            >
+              -33% Offres
+            </button>
+
             <button
               type="button"
               onClick={handleDecantsClick}
@@ -412,7 +432,6 @@ export function Navbar() {
 
           {/* Right: Search Bar + Wishlist + Cart Drawer */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Desktop / Tablet Search Input */}
             <div ref={searchRef} className="relative">
               <div className="hidden md:flex items-center bg-white/[0.06] hover:bg-white/[0.09] focus-within:bg-white/[0.11] border border-[#C5A059]/30 focus-within:border-[#C5A059] rounded-full px-3.5 py-1.5 transition-all w-44 lg:w-56">
                 <Search
@@ -452,7 +471,6 @@ export function Navbar() {
                 )}
               </div>
 
-              {/* Mobile Search Toggle */}
               <button
                 type="button"
                 onClick={() => setIsSearchOpen((prev) => !prev)}
@@ -462,7 +480,6 @@ export function Navbar() {
                 <Search className="w-5 h-5" strokeWidth={1.6} />
               </button>
 
-              {/* Live Instant Search Dropdown */}
               {isSearchOpen && (
                 <div className="fixed md:absolute inset-x-4 md:inset-x-auto md:right-0 top-[122px] md:top-full md:mt-3 md:w-96 bg-[#111115] border border-[#C5A059]/40 rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] p-4 z-50">
                   <div className="md:hidden flex items-center bg-white/[0.07] border border-[#C5A059]/40 rounded-lg px-3 py-2 mb-3">
@@ -575,7 +592,6 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Wishlist Trigger */}
             <button
               type="button"
               onClick={() => setIsWishlistOpen(true)}
@@ -590,7 +606,6 @@ export function Navbar() {
               )}
             </button>
 
-            {/* Cart Drawer Trigger */}
             <button
               id="cart-icon"
               type="button"
@@ -619,9 +634,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Full-Screen Editorial Menu (Zara / Dior Style) */}
+      {/* Mobile Full-Screen Zara-Inspired Editorial Menu */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden fixed inset-0 top-[116px] z-50 bg-[#0A0A0A] flex flex-col justify-between overflow-y-auto px-6 sm:px-8 pt-6 pb-8">
+        <div className="xl:hidden fixed inset-0 top-[116px] z-50 bg-[#0A0A0A] flex flex-col justify-between overflow-y-auto px-6 sm:px-8 pt-6 pb-10">
           <div>
             {/* Top Minimalist Gender Tabs */}
             <div className="flex items-center gap-7 pb-4 border-b border-white/10">
@@ -641,79 +656,112 @@ export function Navbar() {
               ))}
             </div>
 
-            {/* Clean Editorial Vertical Navigation */}
-            <div className="mt-8 flex flex-col divide-y divide-white/[0.06]">
-              <button
-                type="button"
-                onClick={handleNavHome}
-                className="py-5 text-left font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
-              >
-                Accueil
-              </button>
-
-              <button
-                type="button"
-                onClick={handleDecantsClick}
-                className="py-5 text-left flex items-baseline justify-between group cursor-pointer"
-              >
-                <span className="font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
-                  Décants 10ml
+            {/* Zara-Style Numbered Editorial Layout */}
+            <div className="mt-8 space-y-7">
+              {/* |01| NEW IN */}
+              <div className="grid grid-cols-[72px_1fr] items-baseline gap-4">
+                <span className="text-[11px] tracking-[0.18em] text-white/40 uppercase">
+                  |01|
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C5A059]">
-                  Dès 50 MAD
+                <div className="space-y-3.5">
+                  <button
+                    type="button"
+                    onClick={handleNavHome}
+                    className="block text-left text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
+                  >
+                    Accueil
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDecantsClick}
+                    className="flex items-baseline gap-2.5 text-left group cursor-pointer"
+                  >
+                    <span className="text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
+                      Décants 10ml
+                    </span>
+                    <span className="text-[9px] uppercase tracking-[0.18em] text-[#C5A059]">
+                      Dès 50 MAD
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* |02| SPECIAL OFFERS (-33% IN RED LIKE ZARA) */}
+              <div className="grid grid-cols-[72px_1fr] items-baseline gap-4">
+                <span className="text-[11px] tracking-[0.18em] text-white/40 uppercase">
+                  |02|
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection("recherche-notes")}
-                className="py-5 text-left font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
-              >
-                Recherche par Notes
-              </button>
-
-              {/* Minimalist Brands Accordion (+/-) */}
-              <div>
                 <button
                   type="button"
-                  onClick={() => setMobileBrandsExpanded((prev) => !prev)}
-                  className="w-full py-5 flex items-center justify-between text-left group cursor-pointer"
+                  onClick={handlePromoClick}
+                  className="text-left group cursor-pointer"
                 >
-                  <span className="font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
-                    Marques Officielles
+                  <span className="block text-[15px] uppercase tracking-[0.16em] text-[#EF4444] group-hover:text-[#F87171] font-medium transition-colors leading-relaxed">
+                    -33% SUR UNE SÉLECTION
+                    <br />
+                    DE PARFUMS
                   </span>
-                  {mobileBrandsExpanded ? (
-                    <Minus className="w-4 h-4 text-[#C5A059]" strokeWidth={1.5} />
-                  ) : (
-                    <Plus className="w-4 h-4 text-white/50 group-hover:text-[#C5A059]" strokeWidth={1.5} />
-                  )}
                 </button>
+              </div>
 
-                {mobileBrandsExpanded && (
-                  <div className="pb-5 pl-1 grid grid-cols-2 gap-y-3.5 gap-x-6">
-                    {FEATURED_BRANDS.map((b) => (
-                      <button
-                        key={b.name}
-                        type="button"
-                        onClick={() => handleBrandClick(b.name)}
-                        className="text-left group cursor-pointer"
-                      >
-                        <span className="block text-sm tracking-[0.06em] text-[#E8E2D5] group-hover:text-[#D9BD7F] transition-colors">
-                          {b.name}
-                        </span>
-                        <span className="block text-[9px] uppercase tracking-[0.18em] text-white/35 mt-0.5">
-                          {b.origin}
-                        </span>
-                      </button>
-                    ))}
+              {/* |03| COLLECTION */}
+              <div className="grid grid-cols-[72px_1fr] items-baseline gap-4">
+                <span className="text-[11px] tracking-[0.18em] text-white/40 uppercase">
+                  |03|
+                </span>
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("recherche-notes")}
+                    className="block text-left text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
+                  >
+                    Recherche par Notes
+                  </button>
+
+                  {/* Minimalist Brands Accordion (+/-) */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileBrandsExpanded((prev) => !prev)}
+                      className="w-full flex items-center justify-between text-left group cursor-pointer"
+                    >
+                      <span className="text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
+                        Marques
+                      </span>
+                      {mobileBrandsExpanded ? (
+                        <Minus className="w-4 h-4 text-[#C5A059]" strokeWidth={1.5} />
+                      ) : (
+                        <Plus className="w-4 h-4 text-white/50 group-hover:text-[#C5A059]" strokeWidth={1.5} />
+                      )}
+                    </button>
+
+                    {mobileBrandsExpanded && (
+                      <div className="pt-4 grid grid-cols-2 gap-y-3.5 gap-x-4">
+                        {FEATURED_BRANDS.map((b) => (
+                          <button
+                            key={b.name}
+                            type="button"
+                            onClick={() => handleBrandClick(b.name)}
+                            className="text-left group cursor-pointer"
+                          >
+                            <span className="block text-xs uppercase tracking-[0.12em] text-[#E8E2D5] group-hover:text-[#D9BD7F] transition-colors">
+                              {b.name}
+                            </span>
+                            <span className="block text-[9px] uppercase tracking-[0.16em] text-white/35 mt-0.5">
+                              {b.origin}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             </div>
           </div>
 
           {/* Bottom Minimalist Utility Footer */}
-          <div className="pt-8 mt-8 border-t border-white/10 space-y-5">
+          <div className="pt-8 mt-10 border-t border-white/10">
             <div className="flex flex-wrap items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-white/55">
               <button
                 type="button"

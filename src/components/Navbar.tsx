@@ -14,6 +14,8 @@ import {
   PackageSearch,
   Sparkles,
   Droplets,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import {
@@ -62,6 +64,18 @@ export function Navbar() {
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
+
+  // Lock background scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileMenuOpen]);
 
   const liveSearchMatches = searchQuery.trim()
     ? products
@@ -137,7 +151,7 @@ export function Navbar() {
               <strong className="text-[#D9BD7F] font-semibold">
                 LIVRAISON GRATUITE DÈS 400 MAD (د.م.)
               </strong>{" "}
-- Décants 10ml dès 50 MAD • Paiement à la livraison
+              - Décants 10ml dès 50 MAD • Paiement à la livraison
             </span>
           </div>
 
@@ -180,9 +194,9 @@ export function Navbar() {
               className="xl:hidden p-2 text-[#F8F8F8] hover:text-[#C5A059] transition-colors cursor-pointer"
             >
               {isMobileMenuOpen ? (
-                <X className="w-6 h-6" strokeWidth={1.5} />
+                <X className="w-6 h-6" strokeWidth={1.4} />
               ) : (
-                <Menu className="w-6 h-6" strokeWidth={1.5} />
+                <Menu className="w-6 h-6" strokeWidth={1.4} />
               )}
             </button>
 
@@ -296,7 +310,6 @@ export function Navbar() {
               Unisex
             </button>
 
-            {/* NEW: Décants Link */}
             <button
               type="button"
               onClick={handleDecantsClick}
@@ -606,121 +619,127 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Full Slide-Down Luxury Navigation */}
+      {/* Mobile Full-Screen Editorial Menu (Zara / Dior Style) */}
       {isMobileMenuOpen && (
-        <div className="xl:hidden bg-[#0E0E12] border-b border-[#C5A059]/30 px-5 py-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={handleNavHome}
-              className="py-2.5 px-4 rounded-lg bg-white/[0.04] border border-white/10 text-left text-xs uppercase tracking-widest text-[#F8F8F8] font-medium"
-            >
-              Accueil
-            </button>
-            <button
-              type="button"
-              onClick={() => handleGenderClick("Homme")}
-              className="py-2.5 px-4 rounded-lg bg-white/[0.04] border border-white/10 text-left text-xs uppercase tracking-widest text-[#F8F8F8] font-medium"
-            >
-              Homme
-            </button>
-            <button
-              type="button"
-              onClick={() => handleGenderClick("Femme")}
-              className="py-2.5 px-4 rounded-lg bg-white/[0.04] border border-white/10 text-left text-xs uppercase tracking-widest text-[#F8F8F8] font-medium"
-            >
-              Femme
-            </button>
-            <button
-              type="button"
-              onClick={() => handleGenderClick("Unisex")}
-              className="py-2.5 px-4 rounded-lg bg-white/[0.04] border border-white/10 text-left text-xs uppercase tracking-widest text-[#F8F8F8] font-medium"
-            >
-              Unisex
-            </button>
-          </div>
+        <div className="xl:hidden fixed inset-0 top-[116px] z-50 bg-[#0A0A0A] flex flex-col justify-between overflow-y-auto px-6 sm:px-8 pt-6 pb-8">
+          <div>
+            {/* Top Minimalist Gender Tabs */}
+            <div className="flex items-center gap-7 pb-4 border-b border-white/10">
+              {["Homme", "Femme", "Unisex"].map((gender) => (
+                <button
+                  key={gender}
+                  type="button"
+                  onClick={() => handleGenderClick(gender)}
+                  className={`pb-2 -mb-[17px] text-[11px] uppercase tracking-[0.22em] transition-colors cursor-pointer ${
+                    selectedGender === gender
+                      ? "text-[#F8F8F8] font-medium border-b border-[#C5A059]"
+                      : "text-white/45 hover:text-[#F8F8F8]"
+                  }`}
+                >
+                  {gender}
+                </button>
+              ))}
+            </div>
 
-          <button
-            type="button"
-            onClick={handleDecantsClick}
-            className="w-full py-3 px-4 rounded-lg bg-brushed-gold text-[#0F0F0F] flex items-center justify-between text-xs uppercase tracking-widest font-bold"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Droplets className="w-4 h-4" strokeWidth={2} />
-              Décants (10ml / 20ml / 30ml)
-            </span>
-            <span className="text-[11px] font-bold">Dès 50 MAD</span>
-          </button>
+            {/* Clean Editorial Vertical Navigation */}
+            <div className="mt-8 flex flex-col divide-y divide-white/[0.06]">
+              <button
+                type="button"
+                onClick={handleNavHome}
+                className="py-5 text-left font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
+              >
+                Accueil
+              </button>
 
-          <button
-            type="button"
-            onClick={() => scrollToSection("recherche-notes")}
-            className="w-full py-3 px-4 rounded-lg bg-[#C5A059]/10 border border-[#C5A059]/35 flex items-center justify-between text-xs uppercase tracking-widest text-[#D9BD7F] font-semibold"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Sparkles className="w-4 h-4" />
-              Recherche par Notes (Oud, Vanille, Ambre…)
-            </span>
-          </button>
+              <button
+                type="button"
+                onClick={handleDecantsClick}
+                className="py-5 text-left flex items-baseline justify-between group cursor-pointer"
+              >
+                <span className="font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
+                  Décants 10ml
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#C5A059]">
+                  Dès 50 MAD
+                </span>
+              </button>
 
-          {/* Mobile Marques Accordion */}
-          <div className="border border-white/10 rounded-lg overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setMobileBrandsExpanded((prev) => !prev)}
-              className="w-full py-3 px-4 bg-white/[0.03] flex items-center justify-between text-xs uppercase tracking-widest text-[#F8F8F8] font-medium"
-            >
-              <span>Marques Officielles</span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#C5A059] transition-transform ${
-                  mobileBrandsExpanded ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-            {mobileBrandsExpanded && (
-              <div className="p-3 grid grid-cols-2 gap-2 bg-black/40">
-                {FEATURED_BRANDS.map((b) => (
-                  <button
-                    key={b.name}
-                    type="button"
-                    onClick={() => handleBrandClick(b.name)}
-                    className="p-2.5 rounded-md border border-white/10 text-left text-xs text-[#F8F8F8] hover:border-[#C5A059]"
-                  >
-                    <span className="font-serif text-sm block text-[#D9BD7F]">
-                      {b.name}
-                    </span>
-                    <span className="text-[10px] text-white/50">{b.origin}</span>
-                  </button>
-                ))}
+              <button
+                type="button"
+                onClick={() => scrollToSection("recherche-notes")}
+                className="py-5 text-left font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
+              >
+                Recherche par Notes
+              </button>
+
+              {/* Minimalist Brands Accordion (+/-) */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setMobileBrandsExpanded((prev) => !prev)}
+                  className="w-full py-5 flex items-center justify-between text-left group cursor-pointer"
+                >
+                  <span className="font-serif text-2xl tracking-[0.06em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
+                    Marques Officielles
+                  </span>
+                  {mobileBrandsExpanded ? (
+                    <Minus className="w-4 h-4 text-[#C5A059]" strokeWidth={1.5} />
+                  ) : (
+                    <Plus className="w-4 h-4 text-white/50 group-hover:text-[#C5A059]" strokeWidth={1.5} />
+                  )}
+                </button>
+
+                {mobileBrandsExpanded && (
+                  <div className="pb-5 pl-1 grid grid-cols-2 gap-y-3.5 gap-x-6">
+                    {FEATURED_BRANDS.map((b) => (
+                      <button
+                        key={b.name}
+                        type="button"
+                        onClick={() => handleBrandClick(b.name)}
+                        className="text-left group cursor-pointer"
+                      >
+                        <span className="block text-sm tracking-[0.06em] text-[#E8E2D5] group-hover:text-[#D9BD7F] transition-colors">
+                          {b.name}
+                        </span>
+                        <span className="block text-[9px] uppercase tracking-[0.18em] text-white/35 mt-0.5">
+                          {b.origin}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
-            <button
-              type="button"
-              onClick={() => scrollToSection("contact-conciergerie")}
-              className="text-xs uppercase tracking-widest text-[#E8E2D5] hover:text-[#D9BD7F]"
-            >
-              Contact
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection("a-propos")}
-              className="text-xs uppercase tracking-widest text-[#E8E2D5] hover:text-[#D9BD7F]"
-            >
-              À Propos
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsOrderTrackerOpen(true);
-              }}
-              className="text-xs uppercase tracking-widest text-[#C5A059] underline"
-            >
-              Suivre ma commande
-            </button>
+          {/* Bottom Minimalist Utility Footer */}
+          <div className="pt-8 mt-8 border-t border-white/10 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 text-[10px] uppercase tracking-[0.2em] text-white/55">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  setIsOrderTrackerOpen(true);
+                }}
+                className="text-[#C5A059] hover:text-[#D9BD7F] transition-colors cursor-pointer"
+              >
+                Suivre ma commande
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("contact-conciergerie")}
+                className="hover:text-[#F8F8F8] transition-colors cursor-pointer"
+              >
+                Contact
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("a-propos")}
+                className="hover:text-[#F8F8F8] transition-colors cursor-pointer"
+              >
+                À Propos
+              </button>
+            </div>
           </div>
         </div>
       )}

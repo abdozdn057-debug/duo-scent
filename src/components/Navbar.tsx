@@ -113,7 +113,7 @@ export function Navbar() {
       gender: "all",
       brand: "all",
       note: "all",
-      tab: "promo",
+      tab: "promos",
       search: "",
       scrollToGrid: true,
     });

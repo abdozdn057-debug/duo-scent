@@ -321,7 +321,7 @@ export function Navbar() {
               Unisex
             </button>
 
-            {/* NEW: -33% Promo Link on Desktop */}
+            {/* -33% Promo Link on Desktop */}
             <button
               type="button"
               onClick={handlePromoClick}
@@ -658,7 +658,7 @@ export function Navbar() {
 
             {/* Zara-Style Numbered Editorial Layout */}
             <div className="mt-8 space-y-7">
-              {/* |01| NEW IN */}
+              {/* |01| ACCUEIL & RECHERCHE PAR NOTES */}
               <div className="grid grid-cols-[72px_1fr] items-baseline gap-4">
                 <span className="text-[11px] tracking-[0.18em] text-white/40 uppercase">
                   |01|
@@ -673,15 +673,10 @@ export function Navbar() {
                   </button>
                   <button
                     type="button"
-                    onClick={handleDecantsClick}
-                    className="flex items-baseline gap-2.5 text-left group cursor-pointer"
+                    onClick={() => scrollToSection("recherche-notes")}
+                    className="block text-left text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
                   >
-                    <span className="text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] group-hover:text-[#D9BD7F] transition-colors">
-                      Décants 10ml
-                    </span>
-                    <span className="text-[9px] uppercase tracking-[0.18em] text-[#C5A059]">
-                      Dès 50 MAD
-                    </span>
+                    Recherche par Notes
                   </button>
                 </div>
               </div>
@@ -704,7 +699,7 @@ export function Navbar() {
                 </button>
               </div>
 
-              {/* |03| COLLECTION */}
+              {/* |03| PARFUMS & MARQUES */}
               <div className="grid grid-cols-[72px_1fr] items-baseline gap-4">
                 <span className="text-[11px] tracking-[0.18em] text-white/40 uppercase">
                   |03|
@@ -712,10 +707,10 @@ export function Navbar() {
                 <div className="space-y-4">
                   <button
                     type="button"
-                    onClick={() => scrollToSection("recherche-notes")}
+                    onClick={handleDecantsClick}
                     className="block text-left text-[15px] uppercase tracking-[0.16em] text-[#F8F8F8] hover:text-[#D9BD7F] transition-colors cursor-pointer"
                   >
-                    Recherche par Notes
+                    Parfums
                   </button>
 
                   {/* Minimalist Brands Accordion (+/-) */}

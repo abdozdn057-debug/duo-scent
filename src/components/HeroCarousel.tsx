@@ -112,6 +112,20 @@ export function HeroCarousel() {
   const slide = HERO_SLIDES[current];
   const theme = SLIDE_THEMES[slide.id] ?? DEFAULT_THEME;
 
+  // دالة كتفرض التشغيل التلقائي (Autoplay) حتى فـ iOS / Android
+  const forcePlayVideo = useCallback((video: HTMLVideoElement | null) => {
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // إلى كان المتصفح حابس Autoplay (بحال Low Power Mode)، كنعاودو نجربو مع أول لمسة
+      });
+    }
+  }, []);
+
   // تشغيل الفيديو الحالي من البداية وإيقاف الفيديوهات الأخرى
   useEffect(() => {
     HERO_SLIDES.forEach((s, idx) => {
@@ -121,18 +135,39 @@ export function HeroCarousel() {
       if (idx === current) {
         if (dVid) {
           dVid.currentTime = 0;
-          dVid.play().catch(() => {});
+          forcePlayVideo(dVid);
         }
         if (mVid) {
           mVid.currentTime = 0;
-          mVid.play().catch(() => {});
+          forcePlayVideo(mVid);
         }
       } else {
         if (dVid) dVid.pause();
         if (mVid) mVid.pause();
       }
     });
-  }, [current]);
+  }, [current, forcePlayVideo]);
+
+  // إلى كان Low Power Mode فـ iPhone حابس الفيديو، كيتشغل غير يلمس الكليان الشاشة
+  useEffect(() => {
+    const unlockAutoplay = () => {
+      const activeSlide = HERO_SLIDES[current];
+      if (!activeSlide) return;
+      forcePlayVideo(desktopVideoRefs.current[activeSlide.id]);
+      forcePlayVideo(mobileVideoRefs.current[activeSlide.id]);
+    };
+
+    window.addEventListener("touchstart", unlockAutoplay, {
+      once: true,
+      passive: true,
+    });
+    window.addEventListener("click", unlockAutoplay, { once: true });
+
+    return () => {
+      window.removeEventListener("touchstart", unlockAutoplay);
+      window.removeEventListener("click", unlockAutoplay);
+    };
+  }, [current, forcePlayVideo]);
 
   // مؤقت احتياطي طويل (15 ثانية) غير إلى شي فيديو ما بغاش يخدم أبداً
   useEffect(() => {
@@ -373,14 +408,17 @@ export function HeroCarousel() {
               src={sTheme.video360}
               poster={s.image}
               preload="auto"
-              autoPlay={isActive}
+              autoPlay
+              loop
               muted
               playsInline
+              disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
               onEnded={() => {
                 if (isActive) nextSlide();
               }}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
-                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-500 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0"
               }`}
             />
           ) : (
@@ -388,8 +426,8 @@ export function HeroCarousel() {
               key={`bg-mobile-${s.id}`}
               src={s.image}
               alt={s.headline}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-500 ${
-                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-500 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0"
               }`}
             />
           );
@@ -414,14 +452,17 @@ export function HeroCarousel() {
               src={sTheme.video360}
               poster={s.image}
               preload="auto"
-              autoPlay={isActive}
+              autoPlay
+              loop
               muted
               playsInline
+              disablePictureInPicture
+              controlsList="nodownload nofullscreen noremoteplayback"
               onEnded={() => {
                 if (isActive) nextSlide();
               }}
-              className={`absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-700 ${
-                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              className={`absolute inset-0 w-full h-full object-contain object-center pointer-events-none transition-opacity duration-700 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0"
               }`}
             />
           ) : (
@@ -429,8 +470,8 @@ export function HeroCarousel() {
               key={`bg-desktop-${s.id}`}
               src={s.image}
               alt={s.headline}
-              className={`absolute inset-0 w-full h-full object-contain object-center transition-opacity duration-700 ${
-                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+              className={`absolute inset-0 w-full h-full object-contain object-center pointer-events-none transition-opacity duration-700 ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0"
               }`}
             />
           );

@@ -5,6 +5,9 @@ import { ensureDbReady } from "@/db/bootstrap";
 
 export const dynamic = "force-dynamic";
 
+const GOOGLE_SHEET_URL =
+  "https://script.google.com/macros/s/AKfycbxTHOF1s6UwwtkOiTYH8i-4eRNItrBS_hHiPw-ve0AGP1rLY1jGmamRGCrFdkSF2ufG1Q/exec";
+
 export async function POST(req: NextRequest) {
   try {
     await ensureDbReady();
@@ -26,6 +29,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // 1. حفظ فـ قاعدة البيانات
     const [saved] = await db
       .insert(contactMessages)
       .values({
@@ -36,6 +40,17 @@ export async function POST(req: NextRequest) {
         message,
       })
       .returning();
+
+    // 2. إرسال لصفحة Messages Duo Scent فـ Google Sheets
+    try {
+      await fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, email, subject, message }),
+      });
+    } catch (sheetError) {
+      console.error("Google Sheet sync error:", sheetError);
+    }
 
     return NextResponse.json({
       ok: true,
